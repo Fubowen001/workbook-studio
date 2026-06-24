@@ -1,0 +1,44 @@
+# 导入配置 — Excel → 网页（按页面顺序执行）
+# excel 列填写单元格地址（如 B2），sheet 取自 session.yaml 的 excel.input_sheet
+
+pages:
+  - name: "紧急借款"
+    part: "urgent"
+    submit: "提交紧急借款"
+    fields:
+      - web: "#decision_urgent_debt"
+        excel: "B2"
+        cast: float
+
+  - name: "期初收付"
+    part: "last_pay"
+    submit: "提交期初收付"
+    confirm_only: true          # 确认页，无需填写，直接提交
+
+  - name: "筹资决策"
+    part: "financing"
+    submit: "提交筹资决策"
+    fields:
+      - web: "#decision_mortgage_loan"
+        excel: "B3"
+        cast: float
+      - web: "#decision_short_loan"
+        excel: "C3"
+        cast: float
+      - web: "#decision_temp_debt_rate"
+        excel: "D3"
+        cast: float
+      - web: "#decision_temp_debt"
+        excel: "E3"
+        cast: float
+
+  - name: "发行优先股"
+    part: "preferred"
+    submit: "提交发行优先股"
+    fields:
+      - web: "#decision_preferred_share_rate"
+        excel: "B4"
+        cast: float
+      - web: "#decision_preferred_share"
+        excel: "C4"
+        cast: float

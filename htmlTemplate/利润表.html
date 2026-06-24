@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>BizWar 企业经营竞争模拟</title>
+    <meta content="text/html; charset=utf-8" http-equiv="Content-Type"> 
+    <meta http-equiv="mobile-agent" content="format=html5;url=http://www.bizwar.cn/">
+    <meta content="yes" name="apple-mobile-web-app-capable" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,Chrome=1" />
+    <meta content="black" name="apple-mobile-web-app-status-bar-style" />
+    <meta name="format-detection" content="telephone=no" />
+    <link href="/stylesheets/bootstrap.min.css" rel="stylesheet" type="text/css" />
+    <!--[if IE]>
+    <link href="/stylesheets/bootstrap-ie6.css" rel="stylesheet" type="text/css" />
+    <![endif]-->
+    <link href="/stylesheets/application.css" rel="stylesheet" type="text/css" />
+    <script src="/javascripts/jquery.min.js" type="text/javascript"></script>
+    <script src="/javascripts/bootstrap.min.js" type="text/javascript"></script>
+    <script src="/javascripts/rails.js" type="text/javascript"></script>
+</head>
+
+<script>
+var ServerClock = function(s_year,s_month,s_day,s_hour,s_min,s_sec) 
+    { 
+        //估计从服务器下载网页到达客户端的延时时间，默认为1秒。 
+        var _delay = 1000; 
+         
+        //服务器端的时间 
+        var serverTime = null; 
+        if(arguments.length == 0) 
+        { 
+            //没有设置服务器端的时间，按当前时间处理 
+            serverTime = new Date();  
+            _delay = 0; 
+        } 
+        else 
+            serverTime =  
+                new Date(s_year,s_month-1,s_day,s_hour,s_min,s_sec); 
+    
+        //客户端浏览器的时间 
+        var clientTime = new Date(); 
+        //获取时间差 
+        var _diff = serverTime.getTime() - clientTime.getTime();  
+    
+        //设置从服务器下载网页到达客户端的延时时间，默认为1秒。 
+        this.set_delay = function(value){_delay=value;}; 
+    
+        //获取服务的日期时间 
+        this.get_ServerTime = function(formatstring) 
+        { 
+            clientTime = new Date(); 
+            serverTime.setTime(clientTime.getTime()+_diff+_delay); 
+            if(formatstring == null) 
+                return serverTime; 
+            else 
+            {
+                var minutes = serverTime.getMinutes() 
+              var seconds = serverTime.getSeconds() 
+              if (minutes<=9) minutes = "0" + minutes;
+              if (seconds<=9) seconds = "0" + seconds;
+              return serverTime.getHours() + ":" + minutes + ":" + seconds;
+            }
+                
+        };     
+    } 
+</script>
+<body>
+
+<div class="container">
+    <div id="logo">
+        <a href="/" id="sitename"><img src="/images/bizwar.png" height="60"></a>
+    </div>
+        <div id="notice" class="alert alert-info" role="alert">第1期原始决策</div>
+    <div class="clear"></div>
+
+    <nav class="navbar navbar-default">
+      <ul class="nav navbar-nav">
+    <!--
+    <li >
+        <a href="/">主页</a>
+    </li>
+    -->
+    <li >
+        <a href="/games/duikang">网络对抗</a>
+    </li>
+    <li >
+        <a href="/games/man_machine">人机对战</a>
+    </li>
+    <li >
+        <a href="/games/list_section">赛区</a>
+    </li>
+    <li >
+        <a href="/games/hall">竞赛大厅</a>
+    </li>
+    <!--
+    <li >
+        <a href="/train/all">新手训练营</a>
+    </li>
+    -->
+		<li >
+			<a href="/main/newsgroup/1">比赛资讯</a>
+		</li>
+</ul>
+      
+          <ul class="nav navbar-nav navbar-right">
+            <li><div id="welcome_user">
+              <span id="time" style="color:gray; margin-right: 2em;"></span>
+              <script>
+              var srvClock = new ServerClock(2026,6,17,15,5,16);
+              var fmtStr = "HH:mm:ss"; 
+              srvClock.set_delay(3000); 
+              window.setInterval(function(){ 
+                  document.getElementById("time").innerHTML = srvClock.get_ServerTime(fmtStr);},1000); 
+              
+              </script>
+
+              <span><font>欢迎：皮带 比赛：人机对战</font></span>
+            </div>
+            </li>
+            <li><a href="/games/mygames">离开比赛</a></li>
+          </ul>
+          <div class="clear"></div>
+    </nav>
+    <div class="panel panel-default  round">
+      <div class="panel-body">
+            <div id="mygames_nav">
+              <div class="biz_left">
+                  <div id="my_menu" class="sdmenu">
+
+                      <div>
+                        <span>制定决策</span>
+                        <!--
+                        <a href="/games/strategy?gameid=104925&teamid=1044110">制定战略</a>
+                        <a href="/games/decision_flash?gameid=104925&teamid=1044110">制定决策 (初级模式)</a>
+                        -->
+                        <a href="/main/myteam" target="_blank">我的团队</a>
+                        <!--
+                        <a href="/games/decision?gameid=104925&type=raw&teamid=1044110">制定决策</a>
+                        -->
+                        <a href="/games/decision?gameid=104925&type=raw&teamid=1044110&mode=old">制定决策</a>
+                      </div>
+                      <div>
+                        <span>报表</span>
+                        <a href="/games/public_report?gameid=104925&teamid=1044110">公共报表</a>
+                        <a href="/games/private_report?gameid=104925&teamid=1044110">内部报表</a>
+                      </div>
+                  <div>
+                    <span>模拟规则</span>
+                    <a href="/games/rules?gameid=104925&teamid=1044110">模拟规则</a>
+                    <a href="/games/parameters?gameid=104925&teamid=1044110">参数列表</a>
+                  </div>
+                    <div>
+                      <span>成绩报表</span>
+                      <a href="/games/team_score?gameid=104925&teamid=1044110">团队成绩</a>
+                    </div>
+                    <!--
+                      <div>
+                        <span>成绩考核</span>
+                          <a href="/games/quiz?gameid=104925&teamid=1044110">练习测验</a>
+                          <a href="/games/report?gameid=104925&teamid=1044110">总结报告</a>
+                          <a href="/games/team_score?gameid=104925&teamid=1044110">组员互评</a>
+                      </div>
+                    -->
+                      <div>
+                      <span>决策日志</span>
+                          <a href="/games/logs?gameid=104925&teamid=1044110">查看日志</a>
+                          <a href="/games/export_logs?gameid=104925&teamid=1044110">导出日志</a>
+                    </div>
+                </div>
+                </div>
+                <div id="mygames_main" class="biz_right">
+                  <style>
+    .container{padding-right:10px;padding-left:10px;}
+    #aux, #cash_flow {display:none; padding-top: 1em;}
+
+    .modal-body table th, .modal-body table td {font-size: 0.7em; padding: 0.1em;}
+</style>
+
+<nav>
+      <ul class="b_pagination">
+        <li>
+            <a href="/games/decision?gameid=104925&amp;mode=old&amp;part=profit&amp;period_id=1012592&amp;teamid=1044110&amp;type=raw">&laquo;</a>
+        </li>
+               <li class="active" > 
+                <a href="/games/decision?gameid=104925&amp;mode=old&amp;part=profit&amp;periodid=1012592&amp;teamid=1044110&amp;type=raw">1</a>
+               </li>
+               <li class="disabled"> 
+                    <span>2</span>
+               </li>
+               <li class="disabled"> 
+                    <span>3</span>
+               </li>
+               <li class="disabled"> 
+                    <span>4</span>
+               </li>
+               <li class="disabled"> 
+                    <span>5</span>
+               </li>
+               <li class="disabled"> 
+                    <span>6</span>
+               </li>
+               <li class="disabled"> 
+                    <span>7</span>
+               </li>
+               <li class="disabled"> 
+                    <span>8</span>
+               </li>
+               <li class="disabled"> 
+                    <span>9</span>
+               </li>
+               <li class="disabled"> 
+                    <span>10</span>
+               </li>
+        <li>
+        <a href="/games/decision?gameid=104925&amp;mode=old&amp;part=profit&amp;period_id=1012592&amp;teamid=1044110&amp;type=raw">&raquo;</a>
+        </li>
+      </ul>
+</nav>
+
+    <div id='decisions'>
+            <form accept-charset="UTF-8" action="/games/make_decision?mode=old&amp;teamid=1044110" method="post"><div style="margin:0;padding:0;display:inline"><input name="utf8" type="hidden" value="&#x2713;" /><input name="authenticity_token" type="hidden" value="4qTMjIfIpsCt5+q3UuWUJOHvn2cbCl1VQ26oinsYle4=" /></div>
+              <style type="text/css">
+  td>input{width: 135px;text-align: right;}
+  td>span>select{width:146px;}
+  a.current{font-weight: bold;color: black;}
+</style>
+<script type="text/javascript">
+  function money(number)
+  {
+    return commafy(number.toFixed(2))
+  }
+  function re_money(number)
+  {
+    if(number==''||number==' ')return 0.0
+    toret = parseFloat(number.replace(/,/g,''))
+    if(isNaN(toret))toret=0
+    if(toret<0) return -toret
+    if(toret>100000000) return 100000000
+    return toret
+  }
+  function int(number)
+  {
+    return commafy(number.toFixed(0))
+  }
+  function re_int(number)
+  {
+    if(number==''||number==' ')return 0
+    toret = parseInt(number.replace(/,/g,''))
+    if(isNaN(toret))toret=0
+    if(toret<0) return -toret
+    return toret
+  }
+  function sign_money(number)
+  {
+    if(number==''||number==' ')return 0.0
+    toret = parseFloat(number.replace(/,/g,''))
+    if(isNaN(toret))toret=0
+    return toret
+  }
+</script>
+<script>
+function cc(s){
+        if(/[^0-9\.]/.test(s)) return "invalid value";
+        s=s.replace(/^(\d*)$/,"$1.");
+        s=(s+"00").replace(/(\d*\.\d\d)\d*/,"$1");
+        s=s.replace(".",",");
+        var re=/(\d)(\d{3},)/;
+        while(re.test(s))
+                s=s.replace(re,"$1,$2");
+        s=s.replace(/,(\d\d)$/,".$1");
+        return "￥" + s.replace(/^\./,"0.")
+        }
+</script>
+ <input id="decision_game_id" name="decision[game_id]" type="hidden" value="104925" />
+ <input id="decision_user_id" name="decision[user_id]" type="hidden" value="1044110" />
+ <input id="decision_period_id" name="decision[period_id]" type="hidden" value="1012592" />
+ <input id="botd_result" name="botd[result]" type="hidden" />
+ <input id="fingerprint_result" name="fingerprint[result]" type="hidden" />
+
+<script>
+    const botdPromise = import('https://openfpcdn.io/botd/v1')
+        .then((Botd) => Botd.load())
+        .then((botd) => botd.detect())
+        .then((result) => $('#botd_result').val(result['bot']))
+        .catch((error) => $('#botd_result').val(error));
+</script>
+
+<script type="text/javascript" src="/javascripts/fingerprint/browser.min.js"></script>
+
+<table class="table table-condensed table-bordered table-striped">
+  <tr>
+    <td width="200">
+      <table class="table table-condensed table-bordered table-striped">
+         <tr>
+           <th class="text-center" width="40">序号</th>
+           <th class="text-center" width="120">决策内容</th>
+           <th class="text-center" width="40">状态</th>
+           <th class="text-center" width="40">撤回</th>
+         </tr>
+           <tr>
+            <td class="text-center">0</td>
+             <td class="text-center">
+              <a href="/games/decision?gameid=104925&amp;mode=old&amp;part=urgent&amp;periodid=1012592&amp;teamid=1044110&amp;type=raw" class="h5" title="财务经理">紧急借款</a>
+             </td>
+             <td class="text-center">
+                <img alt="Accept" height="16" src="/images/accept.gif?1781636520" />
+                
+             </td>
+             <td class="text-center">
+                      <a href="/games/revoke?gameid=104925&amp;mode=old&amp;part=urgent&amp;periodid=1012592&amp;teamid=1044110&amp;type=raw" class="h5" title="撤回">撤回</a>
+             </td>
+           </tr>
+           <tr>
+            <td class="text-center">1</td>
+             <td class="text-center">
+              <a href="/games/decision?gameid=104925&amp;mode=old&amp;part=last_pay&amp;periodid=1012592&amp;teamid=1044110&amp;type=raw" class="h5" title="财务经理">期初收付</a>
+             </td>
+             <td class="text-center">
+                
+                
+             </td>
+             <td class="text-center">
+             </td>
+           </tr>
+           <tr>
+            <td class="text-center">2</td>
+             <td class="text-center">
+              <a href="/games/decision?gameid=104925&amp;mode=old&amp;part=financing&amp;periodid=1012592&amp;teamid=1044110&amp;type=raw" class="h5" title="财务经理">筹资决策</a>
+             </td>
+             <td class="text-center">
+                
+                
+             </td>
+             <td class="text-center">
+             </td>
+           </tr>
+           <tr>
+            <td class="text-center">3</td>
+             <td class="text-center">
+              <a href="/games/decision?gameid=104925&amp;mode=old&amp;part=preferred&amp;periodid=1012592&amp;teamid=1044110&amp;type=raw" class="h5" title="财务经理">发行优先股</a>
+             </td>
+             <td class="text-center">
+                
+                
+             </td>
+             <td class="text-center">
+             </td>
+           </tr>
+           <tr>
+            <td class="text-center">4</td>
+             <td class="text-center">
+              <a href="/games/decision?gameid=104925&amp;mode=old&amp;part=investing&amp;periodid=1012592&amp;teamid=1044110&amp;type=raw" class="h5" title="总经理">投资决策</a>
+             </td>
+             <td class="text-center">
+                
+                
+             </td>
+             <td class="text-center">
+             </td>
+           </tr>
+           <tr>
+            <td class="text-center">5</td>
+             <td class="text-center">
+              <a href="/games/decision?gameid=104925&amp;mode=old&amp;part=fact_manage&amp;periodid=1012592&amp;teamid=1044110&amp;type=raw" class="h5" title="总经理">厂房管理</a>
+             </td>
+             <td class="text-center">
+                
+                
+             </td>
+             <td class="text-center">
+             </td>
+           </tr>
+           <tr>
+            <td class="text-center">6</td>
+             <td class="text-center">
+              <a href="/games/decision?gameid=104925&amp;mode=old&amp;part=mach_manage&amp;periodid=1012592&amp;teamid=1044110&amp;type=raw" class="h5" title="总经理">生产线管理</a>
+             </td>
+             <td class="text-center">
+                
+                
+             </td>
+             <td class="text-center">
+             </td>
+           </tr>
+           <tr>
+            <td class="text-center">7</td>
+             <td class="text-center">
+              <a href="/games/decision?gameid=104925&amp;mode=old&amp;part=agent_manage&amp;periodid=1012592&amp;teamid=1044110&amp;type=raw" class="h5" title="市场经理">经销商管理</a>
+             </td>
+             <td class="text-center">
+                
+                
+             </td>
+             <td class="text-center">
+             </td>
+           </tr>
+           <tr>
+            <td class="text-center">8</td>
+             <td class="text-center">
+              <a href="/games/decision?gameid=104925&amp;mode=old&amp;part=r_and_d&amp;periodid=1012592&amp;teamid=1044110&amp;type=raw" class="h5" title="生产经理">产品研发</a>
+             </td>
+             <td class="text-center">
+                
+                
+             </td>
+             <td class="text-center">
+             </td>
+           </tr>
+           <tr>
+            <td class="text-center">9</td>
+             <td class="text-center">
+              <a href="/games/decision?gameid=104925&amp;mode=old&amp;part=worker_deci&amp;periodid=1012592&amp;teamid=1044110&amp;type=raw" class="h5" title="生产经理">用工管理</a>
+             </td>
+             <td class="text-center">
+                
+                
+             </td>
+             <td class="text-center">
+             </td>
+           </tr>
+           <tr>
+            <td class="text-center">10</td>
+             <td class="text-center">
+              <a href="/games/decision?gameid=104925&amp;mode=old&amp;part=purchase&amp;periodid=1012592&amp;teamid=1044110&amp;type=raw" class="h5" title="供应链经理">采购决策</a>
+             </td>
+             <td class="text-center">
+                
+                
+             </td>
+             <td class="text-center">
+             </td>
+           </tr>
+           <tr>
+            <td class="text-center">11</td>
+             <td class="text-center">
+              <a href="/games/decision?gameid=104925&amp;mode=old&amp;part=booking&amp;periodid=1012592&amp;teamid=1044110&amp;type=raw" class="h5" title="供应链经理">预订原材料</a>
+             </td>
+             <td class="text-center">
+                
+                
+             </td>
+             <td class="text-center">
+             </td>
+           </tr>
+           <tr>
+            <td class="text-center">12</td>
+             <td class="text-center">
+              <a href="/games/decision?gameid=104925&amp;mode=old&amp;part=urgent_purchase&amp;periodid=1012592&amp;teamid=1044110&amp;type=raw" class="h5" title="供应链经理">紧急采购</a>
+             </td>
+             <td class="text-center">
+                
+                
+             </td>
+             <td class="text-center">
+             </td>
+           </tr>
+           <tr>
+            <td class="text-center">13</td>
+             <td class="text-center">
+              <a href="/games/decision?gameid=104925&amp;mode=old&amp;part=producing&amp;periodid=1012592&amp;teamid=1044110&amp;type=raw" class="h5" title="生产经理">生产排班</a>
+             </td>
+             <td class="text-center">
+                
+                
+             </td>
+             <td class="text-center">
+             </td>
+           </tr>
+           <tr>
+            <td class="text-center">14</td>
+             <td class="text-center">
+              <a href="/games/decision?gameid=104925&amp;mode=old&amp;part=warehouse&amp;periodid=1012592&amp;teamid=1044110&amp;type=raw" class="h5" title="生产经理">实施生产</a>
+             </td>
+             <td class="text-center">
+                
+                
+             </td>
+             <td class="text-center">
+             </td>
+           </tr>
+           <tr>
+            <td class="text-center">15</td>
+             <td class="text-center">
+              <a href="/games/decision?gameid=104925&amp;mode=old&amp;part=delivering&amp;periodid=1012592&amp;teamid=1044110&amp;type=raw" class="h5" title="供应链经理">交货决策</a>
+             </td>
+             <td class="text-center">
+                
+                
+             </td>
+             <td class="text-center">
+             </td>
+           </tr>
+           <tr>
+            <td class="text-center">16</td>
+             <td class="text-center">
+              <a href="/games/decision?gameid=104925&amp;mode=old&amp;part=dividing&amp;periodid=1012592&amp;teamid=1044110&amp;type=raw" class="h5" title="财务经理">利润分配</a>
+             </td>
+             <td class="text-center">
+                
+                
+             </td>
+             <td class="text-center">
+             </td>
+           </tr>
+           <tr>
+            <td class="text-center">17</td>
+             <td class="text-center">
+              <a href="/games/decision?gameid=104925&amp;mode=old&amp;part=expense&amp;periodid=1012592&amp;teamid=1044110&amp;type=raw" class="h5" title="财务经理">费用核算</a>
+             </td>
+             <td class="text-center">
+                
+                
+             </td>
+             <td class="text-center">
+             </td>
+           </tr>
+           <tr>
+            <td class="text-center">18</td>
+             <td class="text-center">
+              <a href="/games/decision?gameid=104925&amp;mode=old&amp;part=profit&amp;periodid=1012592&amp;teamid=1044110&amp;type=raw" class="current" title="财务经理">利润表</a>
+             </td>
+             <td class="text-center">
+                
+                
+             </td>
+             <td class="text-center">
+             </td>
+           </tr>
+           <tr>
+            <td class="text-center">19</td>
+             <td class="text-center">
+              <a href="/games/decision?gameid=104925&amp;mode=old&amp;part=balance&amp;periodid=1012592&amp;teamid=1044110&amp;type=raw" class="h5" title="财务经理">资产负债表</a>
+             </td>
+             <td class="text-center">
+                
+                
+             </td>
+             <td class="text-center">
+             </td>
+           </tr>
+           <tr>
+            <td class="text-center">20</td>
+             <td class="text-center">
+              <a href="/games/decision?gameid=104925&amp;mode=old&amp;part=marketing&amp;periodid=1012592&amp;teamid=1044110&amp;type=raw" class="h5" title="市场经理">下期竞单方案</a>
+             </td>
+             <td class="text-center">
+                
+                
+             </td>
+             <td class="text-center">
+             </td>
+           </tr>
+       </table>
+     </td>
+     <td>
+          <h3 class="alert alert-info" role="alert">当前决策只能查看不能保存，前序决策尚未完成，当前决策由财务经理负责，你在团队中的角色是总经理、供应链经理、财务经理</h3>
+        <style type="text/css">
+	.detail{color: gray; text-align: right;}
+	.item{padding-left:20px;}
+	.sum{padding-left:100px;}
+	.sumsum{padding-left:80px;}
+</style>
+  <table class="table table-bordered table-striped">
+    <tr>
+        <th class="text-center">项目</th>
+        <th class="text-center">行次</th>
+        <th class="text-center">本期金额</th>
+        <th class="text-center">上期金额</th>
+    </tr>
+    <tr>
+      <td>一、主营业务收入</td>
+      <td class="text-center">1</td>
+      <td class="text-right"><input id="decision_state___revenue" name="decision[state___revenue]" size="30" type="text" value="0.0" /></td>
+      <td class="text-right">1,292,400.00</td>
+    </tr>
+    <tr>
+      <td>减：主营业务成本</td>
+      <td class="text-center">2</td>
+      <td class="text-right"><input id="decision_state___direct_cost" name="decision[state___direct_cost]" size="30" type="text" value="0.0" /></td>
+      <td class="text-right">915,875.00</td>
+    </tr>
+    <tr>
+      <td>减：税金及附加</td>
+      <td class="text-center">3</td>
+      <td class="text-right">0.00</td>
+      <td class="text-right">0.00</td>
+    </tr>
+    <tr>
+      <td>减：销售费用</td>
+      <td class="text-center">4</td>
+      <td class="text-right"><input id="decision_state___sale_expense" name="decision[state___sale_expense]" size="30" type="text" value="0.0" /></td>
+      <td class="text-right">178,841.56</td>
+    </tr>
+    <tr>
+      <td>减：管理费用</td>
+      <td class="text-center">5</td>
+      <td class="text-right"><input id="decision_state___supervision_expense" name="decision[state___supervision_expense]" size="30" type="text" value="0.0" /></td>
+      <td class="text-right">600,000.00</td>
+    </tr>
+    <tr>
+      <td>减：财务费用</td>
+      <td class="text-center">6</td>
+      <td class="text-right"><input id="decision_state___financial_expense" name="decision[state___financial_expense]" size="30" type="text" value="0.0" /></td>
+      <td class="text-right">0.00</td>
+    </tr>
+    <tr>
+      <td>加：投资收益</td>
+      <td class="text-center">7</td>
+      <td class="text-right"><input id="decision_state___invest_income" name="decision[state___invest_income]" size="30" type="text" value="0.0" /></td>
+      <td class="text-right">0.00</td>
+    </tr>
+    <tr>
+      <td>加：资产处置损益（损失以“-”填列）</td>
+      <td class="text-center">8</td>
+      <td class="text-right"><input id="decision_state___net_loss_disposal_non_current_assets" name="decision[state___net_loss_disposal_non_current_assets]" size="30" type="text" value="0.0" /></td>
+      <td class="text-right">0.00</td>
+    </tr>
+    <tr>
+      <td>二、营业利润</td>
+      <td class="text-center">9</td>
+      <td class="text-right"><input id="decision_state___operating_profit" name="decision[state___operating_profit]" size="30" type="text" value="0.0" /></td>
+      <td class="text-right">-402,316.56</td>
+    </tr>
+    <tr>
+      <td>加：营业外收入</td>
+      <td class="text-center">10</td>
+      <td class="text-right">0.00</td>
+      <td class="text-right">0.00</td>
+    </tr>
+    <tr>
+      <td>减：营业外支出</td>
+      <td class="text-center">11</td>
+      <td class="text-right"><input id="decision_state___non_operating_expense" name="decision[state___non_operating_expense]" size="30" type="text" value="0.0" /></td>
+      <td class="text-right">0.00</td>
+    </tr>
+    <tr>
+      <td>三、利润总额</td>
+      <td class="text-center">12</td>
+      <td class="text-right"><input id="decision_state___total_profit" name="decision[state___total_profit]" size="30" type="text" value="0.0" /></td>
+      <td class="text-right">-402,316.56</td>
+    </tr>
+    <tr>
+      <td>减：所得税</td>
+      <td class="text-center">13</td>
+      <td class="text-right"><input id="decision_state___income_tax" name="decision[state___income_tax]" size="30" type="text" value="0.0" /></td>
+      <td class="text-right">0.00</td>
+    </tr>
+    <tr>
+      <td>四、净利润</td>
+      <td class="text-center">14</td>
+      <td class="text-right"><input id="decision_state___net_profit" name="decision[state___net_profit]" size="30" type="text" value="0.0" /></td>
+      <td class="text-right">-402,316.56</td>
+    </tr>
+    <tr>
+      <td>五、利润分配</td>
+      <td class="text-center">15</td>
+      <td class="text-right"></td>
+      <td class="text-right"></td>
+    </tr>
+    <tr>
+      <td>加：期初未分配利润</td>
+      <td class="text-center">16</td>
+      <td class="text-right"><input id="decision_state___last_undistributed_profit" name="decision[state___last_undistributed_profit]" size="30" type="text" value="0.0" /></td>
+      <td class="text-right">-773,599.84</td>
+    </tr>
+    <tr>
+      <td>减：计提法定盈余公积</td>
+      <td class="text-center">17</td>
+      <td class="text-right"><input id="decision_state___capital_surplus" name="decision[state___capital_surplus]" size="30" type="text" value="0.0" /></td>
+      <td class="text-right">0.00</td>
+    </tr>
+    <tr>
+      <td>加：盈余公积弥补亏损</td>
+      <td class="text-center">18</td>
+      <td class="text-right"><input id="decision_state___last_accumulative_capital_surplus_cover_deficit" name="decision[state___last_accumulative_capital_surplus_cover_deficit]" size="30" type="text" value="0.0" /></td>
+      <td class="text-right">0.00</td>
+    </tr>
+    <tr>
+      <td>减：优先股股息</td>
+      <td class="text-center">19</td>
+      <td class="text-right"><input id="decision_state___preferred_share_dividend" name="decision[state___preferred_share_dividend]" size="30" type="text" value="0.0" /></td>
+      <td class="text-right">0.00</td>
+    </tr>
+    <tr>
+      <td>减：普通股股利</td>
+      <td class="text-center">20</td>
+      <td class="text-right"><input id="decision_state___common_share_dividend" name="decision[state___common_share_dividend]" size="30" type="text" value="0.0" /></td>
+      <td class="text-right">0.00</td>
+    </tr>
+    <tr>
+      <td>六、未分配利润</td>
+      <td class="text-center">21</td>
+      <td class="text-right"><input id="decision_state___undistributed_profit" name="decision[state___undistributed_profit]" size="30" type="text" value="0.0" /></td>
+      <td class="text-right">-1,175,916.40</td>
+    </tr>
+  </table>
+  <script type="text/javascript">
+      function cal_cash()
+          {
+            var val=0
+                  val=sign_money($('#decision_state___revenue').val())
+                  $('#decision_state___revenue').val(money(val))
+                  val=sign_money($('#decision_state___direct_cost').val())
+                  $('#decision_state___direct_cost').val(money(val))
+                  val=sign_money($('#decision_state___sale_expense').val())
+                  $('#decision_state___sale_expense').val(money(val))
+                  val=sign_money($('#decision_state___supervision_expense').val())
+                  $('#decision_state___supervision_expense').val(money(val))
+                  val=sign_money($('#decision_state___financial_expense').val())
+                  $('#decision_state___financial_expense').val(money(val))
+                  val=sign_money($('#decision_state___invest_income').val())
+                  $('#decision_state___invest_income').val(money(val))
+                  val=sign_money($('#decision_state___operating_profit').val())
+                  $('#decision_state___operating_profit').val(money(val))
+                  val=sign_money($('#decision_state___non_operating_expense').val())
+                  $('#decision_state___non_operating_expense').val(money(val))
+                  val=sign_money($('#decision_state___net_loss_disposal_non_current_assets').val())
+                  $('#decision_state___net_loss_disposal_non_current_assets').val(money(val))
+                  val=sign_money($('#decision_state___total_profit').val())
+                  $('#decision_state___total_profit').val(money(val))
+                  val=sign_money($('#decision_state___income_tax').val())
+                  $('#decision_state___income_tax').val(money(val))
+                  val=sign_money($('#decision_state___net_profit').val())
+                  $('#decision_state___net_profit').val(money(val))
+                  val=sign_money($('#decision_state___last_undistributed_profit').val())
+                  $('#decision_state___last_undistributed_profit').val(money(val))
+                  val=sign_money($('#decision_state___capital_surplus').val())
+                  $('#decision_state___capital_surplus').val(money(val))
+                  val=sign_money($('#decision_state___last_accumulative_capital_surplus_cover_deficit').val())
+                  $('#decision_state___last_accumulative_capital_surplus_cover_deficit').val(money(val))
+                  val=sign_money($('#decision_state___preferred_share_dividend').val())
+                  $('#decision_state___preferred_share_dividend').val(money(val))
+                  val=sign_money($('#decision_state___common_share_dividend').val())
+                  $('#decision_state___common_share_dividend').val(money(val))
+                  val=sign_money($('#decision_state___undistributed_profit').val())
+                  $('#decision_state___undistributed_profit').val(money(val))
+          }
+      $(document).ready(
+          function()
+              {
+                      $('#decision_state___revenue').change(cal_cash)
+                      $('#decision_state___direct_cost').change(cal_cash)
+                      $('#decision_state___sale_expense').change(cal_cash)
+                      $('#decision_state___supervision_expense').change(cal_cash)
+                      $('#decision_state___financial_expense').change(cal_cash)
+                      $('#decision_state___invest_income').change(cal_cash)
+                      $('#decision_state___operating_profit').change(cal_cash)
+                      $('#decision_state___non_operating_expense').change(cal_cash)
+                      $('#decision_state___net_loss_disposal_non_current_assets').change(cal_cash)
+                      $('#decision_state___total_profit').change(cal_cash)
+                      $('#decision_state___income_tax').change(cal_cash)
+                      $('#decision_state___net_profit').change(cal_cash)
+                      $('#decision_state___last_undistributed_profit').change(cal_cash)
+                      $('#decision_state___capital_surplus').change(cal_cash)
+                      $('#decision_state___last_accumulative_capital_surplus_cover_deficit').change(cal_cash)
+                      $('#decision_state___preferred_share_dividend').change(cal_cash)
+                      $('#decision_state___common_share_dividend').change(cal_cash)
+                      $('#decision_state___undistributed_profit').change(cal_cash)
+                  cal_cash()
+              }
+      )
+  </script>
+<input id="decision_profit" name="decision[profit]" type="hidden" value="0" />
+<span>
+  <input class="btn btn-primary btn-lg" name="commit" onclick="return confirm(&#x27;确定吗？&#x27;)" type="submit" value="提交利润表" />
+</span>
+        <span>
+          <input class="btn btn-primary btn-lg" name="commit" onclick="return confirm(&#x27;确定吗？&#x27;)" type="submit" value="临时保存" />
+        </span>
+     </td>
+   </tr>
+</table>
+<script>alert('当前决策只能查看不能保存，前序决策尚未完成，当前决策由财务经理负责，你在团队中的角色是总经理、供应链经理、财务经理');</script>
+
+              <div id='help' style="clear: both;">
+                
+
+              </div>
+              <div class="clear"></div>
+              
+              <div class="text-center clear" style="margin-top: 1em;">
+              <!--
+                <input class="btn btn-primary btn-lg" name="commit" onclick="return check_number()" type="submit" value="提  交" />
+              -->
+              </div>
+</form>    </div>
+
+<br/>
+
+<div class="modal fade" id="waitDlg" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-body">
+        <p class="text-center">请稍等...</p>  
+      </div>
+    </div>
+  </div>
+</div>
+
+
+                </div>
+            <div class="clear"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel panel-default round">
+    <div class="panel-body">
+        <div id="footer_left">
+            全国企业经营竞争模拟大赛组委会
+            <span class="foot_tip" id="foot_tip"></span>
+        </div>
+        <div id="footer_right">
+            <a href="https://beian.miit.gov.cn">京ICP备09047967号-5</a>
+        </div>
+        <div class="clear"></div>
+    </div>
+</div>
+
+</div>
+
+</body>
+</html>

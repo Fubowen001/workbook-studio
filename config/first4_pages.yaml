@@ -1,0 +1,131 @@
+meta:
+  description: "BizWar 前四页自动录入映射（示例，请按你的 Excel 调整 cell）"
+  version: 2
+
+pages:
+  - name: "紧急借款"
+    part: "urgent"
+    submit_text: "提交紧急借款"
+    write_rules:
+      - target: "#decision_urgent_debt"
+        sources:
+          - sheet: "录入"
+            cell: "B2"
+        combine: "first"
+        cast: "float"
+    read_rules:
+      - source: "#decision_urgent_debt"
+        destinations:
+          - sheet: "回填"
+            cell: "B2"
+        cast: "float"
+      - source: "#urgent_interest"
+        field_type: "text"
+        destinations:
+          - sheet: "回填"
+            cell: "C2"
+        cast: "float"
+
+  - name: "期初收付"
+    part: "last_pay"
+    submit_text: "提交期初收付"
+    confirm_only: true
+    # 期初收付为确认页：表格只读，点击「提交期初收付」即可
+    write_rules: []
+    read_rules:
+      - source: "#decision_last_pay"
+        destinations:
+          - sheet: "回填"
+            cell: "B5"
+        cast: "float"
+      - source: "//td[contains(normalize-space(),'支付后现金')]/following-sibling::td[1]"
+        field_type: "xpath_text"
+        destinations:
+          - sheet: "回填"
+            cell: "C5"
+        cast: "float"
+
+  - name: "筹资决策"
+    part: "financing"
+    submit_text: "提交筹资决策"
+    write_rules:
+      - target: "#decision_mortgage_loan"
+        sources:
+          - sheet: "录入"
+            cell: "B3"
+        combine: "first"
+        cast: "float"
+      - target: "#decision_short_loan"
+        sources:
+          - sheet: "录入"
+            cell: "C3"
+        combine: "first"
+        cast: "float"
+      - target: "#decision_temp_debt_rate"
+        sources:
+          - sheet: "录入"
+            cell: "D3"
+        combine: "first"
+        cast: "float"
+      - target: "#decision_temp_debt"
+        sources:
+          - sheet: "录入"
+            cell: "E3"
+        combine: "first"
+        cast: "float"
+    read_rules:
+      - source: "#decision_mortgage_loan"
+        destinations:
+          - sheet: "回填"
+            cell: "B3"
+        cast: "float"
+      - source: "#decision_short_loan"
+        destinations:
+          - sheet: "回填"
+            cell: "C3"
+        cast: "float"
+      - source: "#decision_temp_debt"
+        destinations:
+          - sheet: "回填"
+            cell: "D3"
+        cast: "float"
+      - source: "#after_cash"
+        field_type: "text"
+        destinations:
+          - sheet: "回填"
+            cell: "E3"
+        cast: "float"
+
+  - name: "发行优先股"
+    part: "preferred"
+    submit_text: "提交发行优先股"
+    write_rules:
+      - target: "#decision_preferred_share_rate"
+        sources:
+          - sheet: "录入"
+            cell: "B4"
+        combine: "first"
+        cast: "float"
+      - target: "#decision_preferred_share"
+        sources:
+          - sheet: "录入"
+            cell: "C4"
+        combine: "first"
+        cast: "float"
+    read_rules:
+      - source: "#decision_preferred_share_rate"
+        destinations:
+          - sheet: "回填"
+            cell: "B4"
+        cast: "float"
+      - source: "#decision_preferred_share"
+        destinations:
+          - sheet: "回填"
+            cell: "C4"
+        cast: "float"
+      - source: "#after_cash"
+        field_type: "text"
+        destinations:
+          - sheet: "回填"
+            cell: "D4"
+        cast: "float"

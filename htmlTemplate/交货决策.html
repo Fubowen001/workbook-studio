@@ -1,0 +1,1788 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>BizWar 企业经营竞争模拟</title>
+    <meta content="text/html; charset=utf-8" http-equiv="Content-Type"> 
+    <meta http-equiv="mobile-agent" content="format=html5;url=http://www.bizwar.cn/">
+    <meta content="yes" name="apple-mobile-web-app-capable" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,Chrome=1" />
+    <meta content="black" name="apple-mobile-web-app-status-bar-style" />
+    <meta name="format-detection" content="telephone=no" />
+    <link href="/stylesheets/bootstrap.min.css" rel="stylesheet" type="text/css" />
+    <!--[if IE]>
+    <link href="/stylesheets/bootstrap-ie6.css" rel="stylesheet" type="text/css" />
+    <![endif]-->
+    <link href="/stylesheets/application.css" rel="stylesheet" type="text/css" />
+    <script src="/javascripts/jquery.min.js" type="text/javascript"></script>
+    <script src="/javascripts/bootstrap.min.js" type="text/javascript"></script>
+    <script src="/javascripts/rails.js" type="text/javascript"></script>
+</head>
+
+<script>
+var ServerClock = function(s_year,s_month,s_day,s_hour,s_min,s_sec) 
+    { 
+        //估计从服务器下载网页到达客户端的延时时间，默认为1秒。 
+        var _delay = 1000; 
+         
+        //服务器端的时间 
+        var serverTime = null; 
+        if(arguments.length == 0) 
+        { 
+            //没有设置服务器端的时间，按当前时间处理 
+            serverTime = new Date();  
+            _delay = 0; 
+        } 
+        else 
+            serverTime =  
+                new Date(s_year,s_month-1,s_day,s_hour,s_min,s_sec); 
+    
+        //客户端浏览器的时间 
+        var clientTime = new Date(); 
+        //获取时间差 
+        var _diff = serverTime.getTime() - clientTime.getTime();  
+    
+        //设置从服务器下载网页到达客户端的延时时间，默认为1秒。 
+        this.set_delay = function(value){_delay=value;}; 
+    
+        //获取服务的日期时间 
+        this.get_ServerTime = function(formatstring) 
+        { 
+            clientTime = new Date(); 
+            serverTime.setTime(clientTime.getTime()+_diff+_delay); 
+            if(formatstring == null) 
+                return serverTime; 
+            else 
+            {
+                var minutes = serverTime.getMinutes() 
+              var seconds = serverTime.getSeconds() 
+              if (minutes<=9) minutes = "0" + minutes;
+              if (seconds<=9) seconds = "0" + seconds;
+              return serverTime.getHours() + ":" + minutes + ":" + seconds;
+            }
+                
+        };     
+    } 
+</script>
+<body>
+
+<div class="container">
+    <div id="logo">
+        <a href="/" id="sitename"><img src="/images/bizwar.png" height="60"></a>
+    </div>
+        <div id="notice" class="alert alert-info" role="alert">第1期原始决策</div>
+    <div class="clear"></div>
+
+    <nav class="navbar navbar-default">
+      <ul class="nav navbar-nav">
+    <!--
+    <li >
+        <a href="/">主页</a>
+    </li>
+    -->
+    <li >
+        <a href="/games/duikang">网络对抗</a>
+    </li>
+    <li >
+        <a href="/games/man_machine">人机对战</a>
+    </li>
+    <li >
+        <a href="/games/list_section">赛区</a>
+    </li>
+    <li >
+        <a href="/games/hall">竞赛大厅</a>
+    </li>
+    <!--
+    <li >
+        <a href="/train/all">新手训练营</a>
+    </li>
+    -->
+		<li >
+			<a href="/main/newsgroup/1">比赛资讯</a>
+		</li>
+</ul>
+      
+          <ul class="nav navbar-nav navbar-right">
+            <li><div id="welcome_user">
+              <span id="time" style="color:gray; margin-right: 2em;"></span>
+              <script>
+              var srvClock = new ServerClock(2026,6,17,15,4,52);
+              var fmtStr = "HH:mm:ss"; 
+              srvClock.set_delay(3000); 
+              window.setInterval(function(){ 
+                  document.getElementById("time").innerHTML = srvClock.get_ServerTime(fmtStr);},1000); 
+              
+              </script>
+
+              <span><font>欢迎：皮带 比赛：人机对战</font></span>
+            </div>
+            </li>
+            <li><a href="/games/mygames">离开比赛</a></li>
+          </ul>
+          <div class="clear"></div>
+    </nav>
+    <div class="panel panel-default  round">
+      <div class="panel-body">
+            <div id="mygames_nav">
+              <div class="biz_left">
+                  <div id="my_menu" class="sdmenu">
+
+                      <div>
+                        <span>制定决策</span>
+                        <!--
+                        <a href="/games/strategy?gameid=104925&teamid=1044110">制定战略</a>
+                        <a href="/games/decision_flash?gameid=104925&teamid=1044110">制定决策 (初级模式)</a>
+                        -->
+                        <a href="/main/myteam" target="_blank">我的团队</a>
+                        <!--
+                        <a href="/games/decision?gameid=104925&type=raw&teamid=1044110">制定决策</a>
+                        -->
+                        <a href="/games/decision?gameid=104925&type=raw&teamid=1044110&mode=old">制定决策</a>
+                      </div>
+                      <div>
+                        <span>报表</span>
+                        <a href="/games/public_report?gameid=104925&teamid=1044110">公共报表</a>
+                        <a href="/games/private_report?gameid=104925&teamid=1044110">内部报表</a>
+                      </div>
+                  <div>
+                    <span>模拟规则</span>
+                    <a href="/games/rules?gameid=104925&teamid=1044110">模拟规则</a>
+                    <a href="/games/parameters?gameid=104925&teamid=1044110">参数列表</a>
+                  </div>
+                    <div>
+                      <span>成绩报表</span>
+                      <a href="/games/team_score?gameid=104925&teamid=1044110">团队成绩</a>
+                    </div>
+                    <!--
+                      <div>
+                        <span>成绩考核</span>
+                          <a href="/games/quiz?gameid=104925&teamid=1044110">练习测验</a>
+                          <a href="/games/report?gameid=104925&teamid=1044110">总结报告</a>
+                          <a href="/games/team_score?gameid=104925&teamid=1044110">组员互评</a>
+                      </div>
+                    -->
+                      <div>
+                      <span>决策日志</span>
+                          <a href="/games/logs?gameid=104925&teamid=1044110">查看日志</a>
+                          <a href="/games/export_logs?gameid=104925&teamid=1044110">导出日志</a>
+                    </div>
+                </div>
+                </div>
+                <div id="mygames_main" class="biz_right">
+                  <style>
+    .container{padding-right:10px;padding-left:10px;}
+    #aux, #cash_flow {display:none; padding-top: 1em;}
+
+    .modal-body table th, .modal-body table td {font-size: 0.7em; padding: 0.1em;}
+</style>
+
+<nav>
+      <ul class="b_pagination">
+        <li>
+            <a href="/games/decision?gameid=104925&amp;mode=old&amp;part=delivering&amp;period_id=1012592&amp;teamid=1044110&amp;type=raw">&laquo;</a>
+        </li>
+               <li class="active" > 
+                <a href="/games/decision?gameid=104925&amp;mode=old&amp;part=delivering&amp;periodid=1012592&amp;teamid=1044110&amp;type=raw">1</a>
+               </li>
+               <li class="disabled"> 
+                    <span>2</span>
+               </li>
+               <li class="disabled"> 
+                    <span>3</span>
+               </li>
+               <li class="disabled"> 
+                    <span>4</span>
+               </li>
+               <li class="disabled"> 
+                    <span>5</span>
+               </li>
+               <li class="disabled"> 
+                    <span>6</span>
+               </li>
+               <li class="disabled"> 
+                    <span>7</span>
+               </li>
+               <li class="disabled"> 
+                    <span>8</span>
+               </li>
+               <li class="disabled"> 
+                    <span>9</span>
+               </li>
+               <li class="disabled"> 
+                    <span>10</span>
+               </li>
+        <li>
+        <a href="/games/decision?gameid=104925&amp;mode=old&amp;part=delivering&amp;period_id=1012592&amp;teamid=1044110&amp;type=raw">&raquo;</a>
+        </li>
+      </ul>
+</nav>
+
+    <div id='decisions'>
+            <form accept-charset="UTF-8" action="/games/make_decision?mode=old&amp;teamid=1044110" method="post"><div style="margin:0;padding:0;display:inline"><input name="utf8" type="hidden" value="&#x2713;" /><input name="authenticity_token" type="hidden" value="4qTMjIfIpsCt5+q3UuWUJOHvn2cbCl1VQ26oinsYle4=" /></div>
+              <style type="text/css">
+  td>input{width: 135px;text-align: right;}
+  td>span>select{width:146px;}
+  a.current{font-weight: bold;color: black;}
+</style>
+<script type="text/javascript">
+  function money(number)
+  {
+    return commafy(number.toFixed(2))
+  }
+  function re_money(number)
+  {
+    if(number==''||number==' ')return 0.0
+    toret = parseFloat(number.replace(/,/g,''))
+    if(isNaN(toret))toret=0
+    if(toret<0) return -toret
+    if(toret>100000000) return 100000000
+    return toret
+  }
+  function int(number)
+  {
+    return commafy(number.toFixed(0))
+  }
+  function re_int(number)
+  {
+    if(number==''||number==' ')return 0
+    toret = parseInt(number.replace(/,/g,''))
+    if(isNaN(toret))toret=0
+    if(toret<0) return -toret
+    return toret
+  }
+  function sign_money(number)
+  {
+    if(number==''||number==' ')return 0.0
+    toret = parseFloat(number.replace(/,/g,''))
+    if(isNaN(toret))toret=0
+    return toret
+  }
+</script>
+<script>
+function cc(s){
+        if(/[^0-9\.]/.test(s)) return "invalid value";
+        s=s.replace(/^(\d*)$/,"$1.");
+        s=(s+"00").replace(/(\d*\.\d\d)\d*/,"$1");
+        s=s.replace(".",",");
+        var re=/(\d)(\d{3},)/;
+        while(re.test(s))
+                s=s.replace(re,"$1,$2");
+        s=s.replace(/,(\d\d)$/,".$1");
+        return "￥" + s.replace(/^\./,"0.")
+        }
+</script>
+ <input id="decision_game_id" name="decision[game_id]" type="hidden" value="104925" />
+ <input id="decision_user_id" name="decision[user_id]" type="hidden" value="1044110" />
+ <input id="decision_period_id" name="decision[period_id]" type="hidden" value="1012592" />
+ <input id="botd_result" name="botd[result]" type="hidden" />
+ <input id="fingerprint_result" name="fingerprint[result]" type="hidden" />
+
+<script>
+    const botdPromise = import('https://openfpcdn.io/botd/v1')
+        .then((Botd) => Botd.load())
+        .then((botd) => botd.detect())
+        .then((result) => $('#botd_result').val(result['bot']))
+        .catch((error) => $('#botd_result').val(error));
+</script>
+
+<script type="text/javascript" src="/javascripts/fingerprint/browser.min.js"></script>
+
+<table class="table table-condensed table-bordered table-striped">
+  <tr>
+    <td width="200">
+      <table class="table table-condensed table-bordered table-striped">
+         <tr>
+           <th class="text-center" width="40">序号</th>
+           <th class="text-center" width="120">决策内容</th>
+           <th class="text-center" width="40">状态</th>
+           <th class="text-center" width="40">撤回</th>
+         </tr>
+           <tr>
+            <td class="text-center">0</td>
+             <td class="text-center">
+              <a href="/games/decision?gameid=104925&amp;mode=old&amp;part=urgent&amp;periodid=1012592&amp;teamid=1044110&amp;type=raw" class="h5" title="财务经理">紧急借款</a>
+             </td>
+             <td class="text-center">
+                <img alt="Accept" height="16" src="/images/accept.gif?1781636538" />
+                
+             </td>
+             <td class="text-center">
+                      <a href="/games/revoke?gameid=104925&amp;mode=old&amp;part=urgent&amp;periodid=1012592&amp;teamid=1044110&amp;type=raw" class="h5" title="撤回">撤回</a>
+             </td>
+           </tr>
+           <tr>
+            <td class="text-center">1</td>
+             <td class="text-center">
+              <a href="/games/decision?gameid=104925&amp;mode=old&amp;part=last_pay&amp;periodid=1012592&amp;teamid=1044110&amp;type=raw" class="h5" title="财务经理">期初收付</a>
+             </td>
+             <td class="text-center">
+                
+                
+             </td>
+             <td class="text-center">
+             </td>
+           </tr>
+           <tr>
+            <td class="text-center">2</td>
+             <td class="text-center">
+              <a href="/games/decision?gameid=104925&amp;mode=old&amp;part=financing&amp;periodid=1012592&amp;teamid=1044110&amp;type=raw" class="h5" title="财务经理">筹资决策</a>
+             </td>
+             <td class="text-center">
+                
+                
+             </td>
+             <td class="text-center">
+             </td>
+           </tr>
+           <tr>
+            <td class="text-center">3</td>
+             <td class="text-center">
+              <a href="/games/decision?gameid=104925&amp;mode=old&amp;part=preferred&amp;periodid=1012592&amp;teamid=1044110&amp;type=raw" class="h5" title="财务经理">发行优先股</a>
+             </td>
+             <td class="text-center">
+                
+                
+             </td>
+             <td class="text-center">
+             </td>
+           </tr>
+           <tr>
+            <td class="text-center">4</td>
+             <td class="text-center">
+              <a href="/games/decision?gameid=104925&amp;mode=old&amp;part=investing&amp;periodid=1012592&amp;teamid=1044110&amp;type=raw" class="h5" title="总经理">投资决策</a>
+             </td>
+             <td class="text-center">
+                
+                
+             </td>
+             <td class="text-center">
+             </td>
+           </tr>
+           <tr>
+            <td class="text-center">5</td>
+             <td class="text-center">
+              <a href="/games/decision?gameid=104925&amp;mode=old&amp;part=fact_manage&amp;periodid=1012592&amp;teamid=1044110&amp;type=raw" class="h5" title="总经理">厂房管理</a>
+             </td>
+             <td class="text-center">
+                
+                
+             </td>
+             <td class="text-center">
+             </td>
+           </tr>
+           <tr>
+            <td class="text-center">6</td>
+             <td class="text-center">
+              <a href="/games/decision?gameid=104925&amp;mode=old&amp;part=mach_manage&amp;periodid=1012592&amp;teamid=1044110&amp;type=raw" class="h5" title="总经理">生产线管理</a>
+             </td>
+             <td class="text-center">
+                
+                
+             </td>
+             <td class="text-center">
+             </td>
+           </tr>
+           <tr>
+            <td class="text-center">7</td>
+             <td class="text-center">
+              <a href="/games/decision?gameid=104925&amp;mode=old&amp;part=agent_manage&amp;periodid=1012592&amp;teamid=1044110&amp;type=raw" class="h5" title="市场经理">经销商管理</a>
+             </td>
+             <td class="text-center">
+                
+                
+             </td>
+             <td class="text-center">
+             </td>
+           </tr>
+           <tr>
+            <td class="text-center">8</td>
+             <td class="text-center">
+              <a href="/games/decision?gameid=104925&amp;mode=old&amp;part=r_and_d&amp;periodid=1012592&amp;teamid=1044110&amp;type=raw" class="h5" title="生产经理">产品研发</a>
+             </td>
+             <td class="text-center">
+                
+                
+             </td>
+             <td class="text-center">
+             </td>
+           </tr>
+           <tr>
+            <td class="text-center">9</td>
+             <td class="text-center">
+              <a href="/games/decision?gameid=104925&amp;mode=old&amp;part=worker_deci&amp;periodid=1012592&amp;teamid=1044110&amp;type=raw" class="h5" title="生产经理">用工管理</a>
+             </td>
+             <td class="text-center">
+                
+                
+             </td>
+             <td class="text-center">
+             </td>
+           </tr>
+           <tr>
+            <td class="text-center">10</td>
+             <td class="text-center">
+              <a href="/games/decision?gameid=104925&amp;mode=old&amp;part=purchase&amp;periodid=1012592&amp;teamid=1044110&amp;type=raw" class="h5" title="供应链经理">采购决策</a>
+             </td>
+             <td class="text-center">
+                
+                
+             </td>
+             <td class="text-center">
+             </td>
+           </tr>
+           <tr>
+            <td class="text-center">11</td>
+             <td class="text-center">
+              <a href="/games/decision?gameid=104925&amp;mode=old&amp;part=booking&amp;periodid=1012592&amp;teamid=1044110&amp;type=raw" class="h5" title="供应链经理">预订原材料</a>
+             </td>
+             <td class="text-center">
+                
+                
+             </td>
+             <td class="text-center">
+             </td>
+           </tr>
+           <tr>
+            <td class="text-center">12</td>
+             <td class="text-center">
+              <a href="/games/decision?gameid=104925&amp;mode=old&amp;part=urgent_purchase&amp;periodid=1012592&amp;teamid=1044110&amp;type=raw" class="h5" title="供应链经理">紧急采购</a>
+             </td>
+             <td class="text-center">
+                
+                
+             </td>
+             <td class="text-center">
+             </td>
+           </tr>
+           <tr>
+            <td class="text-center">13</td>
+             <td class="text-center">
+              <a href="/games/decision?gameid=104925&amp;mode=old&amp;part=producing&amp;periodid=1012592&amp;teamid=1044110&amp;type=raw" class="h5" title="生产经理">生产排班</a>
+             </td>
+             <td class="text-center">
+                
+                
+             </td>
+             <td class="text-center">
+             </td>
+           </tr>
+           <tr>
+            <td class="text-center">14</td>
+             <td class="text-center">
+              <a href="/games/decision?gameid=104925&amp;mode=old&amp;part=warehouse&amp;periodid=1012592&amp;teamid=1044110&amp;type=raw" class="h5" title="生产经理">实施生产</a>
+             </td>
+             <td class="text-center">
+                
+                
+             </td>
+             <td class="text-center">
+             </td>
+           </tr>
+           <tr>
+            <td class="text-center">15</td>
+             <td class="text-center">
+              <a href="/games/decision?gameid=104925&amp;mode=old&amp;part=delivering&amp;periodid=1012592&amp;teamid=1044110&amp;type=raw" class="current" title="供应链经理">交货决策</a>
+             </td>
+             <td class="text-center">
+                
+                
+             </td>
+             <td class="text-center">
+             </td>
+           </tr>
+           <tr>
+            <td class="text-center">16</td>
+             <td class="text-center">
+              <a href="/games/decision?gameid=104925&amp;mode=old&amp;part=dividing&amp;periodid=1012592&amp;teamid=1044110&amp;type=raw" class="h5" title="财务经理">利润分配</a>
+             </td>
+             <td class="text-center">
+                
+                
+             </td>
+             <td class="text-center">
+             </td>
+           </tr>
+           <tr>
+            <td class="text-center">17</td>
+             <td class="text-center">
+              <a href="/games/decision?gameid=104925&amp;mode=old&amp;part=expense&amp;periodid=1012592&amp;teamid=1044110&amp;type=raw" class="h5" title="财务经理">费用核算</a>
+             </td>
+             <td class="text-center">
+                
+                
+             </td>
+             <td class="text-center">
+             </td>
+           </tr>
+           <tr>
+            <td class="text-center">18</td>
+             <td class="text-center">
+              <a href="/games/decision?gameid=104925&amp;mode=old&amp;part=profit&amp;periodid=1012592&amp;teamid=1044110&amp;type=raw" class="h5" title="财务经理">利润表</a>
+             </td>
+             <td class="text-center">
+                
+                
+             </td>
+             <td class="text-center">
+             </td>
+           </tr>
+           <tr>
+            <td class="text-center">19</td>
+             <td class="text-center">
+              <a href="/games/decision?gameid=104925&amp;mode=old&amp;part=balance&amp;periodid=1012592&amp;teamid=1044110&amp;type=raw" class="h5" title="财务经理">资产负债表</a>
+             </td>
+             <td class="text-center">
+                
+                
+             </td>
+             <td class="text-center">
+             </td>
+           </tr>
+           <tr>
+            <td class="text-center">20</td>
+             <td class="text-center">
+              <a href="/games/decision?gameid=104925&amp;mode=old&amp;part=marketing&amp;periodid=1012592&amp;teamid=1044110&amp;type=raw" class="h5" title="市场经理">下期竞单方案</a>
+             </td>
+             <td class="text-center">
+                
+                
+             </td>
+             <td class="text-center">
+             </td>
+           </tr>
+       </table>
+     </td>
+     <td>
+          <h3 class="alert alert-info" role="alert">当前决策只能查看不能保存，前序决策尚未完成，当前决策由供应链经理负责，你在团队中的角色是总经理、供应链经理、财务经理</h3>
+        <div style="display:none;">
+	<table class="table table-condensed table-bordered table-striped">
+	  <tr>
+	    <th colspan="11">
+	    	生产排班
+		</th>
+	  </tr>
+		  <input id="factory_state_1" name="factory_state[1]" type="hidden" value="2" />
+		  <tr>
+	  		<th class="text-center" colspan="11">
+  				厂房1
+	  			
+	  			
+	  			自有
+	  			
+	  			
+	  			
+	  			
+	  		</th>
+		  </tr>
+			  <tr>
+			    <td class="text-center">序号</td>
+			    <td class="text-center">状态</td>
+			    <td class="text-center">类型</td>
+			    <td class="text-center">工人</td>
+			    <td class="text-center">原产</td>
+			    <td class="text-center">转产</td>
+			    <td class="text-center">加班</td>
+			    <td class="text-center">产能</td>
+			    <td class="text-center">转产费</td>
+			    <td class="text-center">燃料和动力</td>
+			    <td class="text-center">工人工资</td>
+			  </tr>
+		  		  <tr>
+				    <td class="text-center">1</td>
+				    <td class="text-center">
+				    	自有
+				    	<input id="machine_state_1" name="machine_state[1]" type="hidden" value="2" />
+				    </td>
+				    <td class="text-center">
+				    	<font color="blue">半</font>
+				    	<input id="machine_type_1" name="machine_type[1]" type="hidden" value="1" />
+		    		</td>
+				    <td class="text-center">
+					    	<img alt="Accept" height="16" src="/images/accept.gif?1781636538" />
+					    	<input id="machine_workers_1" name="machine_workers[1]" type="hidden" value="10" />
+		    		</td>
+				    <td class="text-center">
+					    	普通
+					    	
+					    	<input id="machine_product_1" name="machine_product[1]" type="hidden" value="1" />
+					    	<input id="transfer_1" name="transfer[1]" type="hidden" value="0" />
+					    	<input id="basic_transfer_fee_1" name="basic_transfer_fee[1]" type="hidden" value="0.0" />
+					    	<input id="transfer_period_1" name="transfer_period[1]" type="hidden" value="0" />
+					    	<input id="mainten_1" name="mainten[1]" type="hidden" value="10000.0" />
+					    	<input id="extra_mainten_1" name="extra_mainten[1]" type="hidden" value="5000.0" />
+					    	<input id="productivity_normal_1" name="productivity_normal[1]" type="hidden" value="500" />
+					    	<input id="productivity_extra_1" name="productivity_extra[1]" type="hidden" value="200" />
+		    		</td>
+				    <td class="text-center">
+				    		<select id="decision_machine_product_1" name="decision[machine_product_1]"><option value="0" selected="selected">不转产</option>
+<option value="2">智能手机</option>
+<option value="3">3G手机</option>
+<option value="4">4G手机</option></select>
+		    		</td>
+		    		<td class="text-center">
+		    				<span>
+		    					<input name="decision[machine_extra_1]" type="hidden" value="0" /><input id="decision_machine_extra_1" name="decision[machine_extra_1]" type="checkbox" value="1" />
+	    					</span>
+		    		</td>
+		    		<td class="text-right" id="machine_productivity_1"></td>
+		    		<td class="text-right" id="transfer_fee_1"></td>
+		    		<td class="text-right" id="machine_mainten_1"></td>
+		    		<td class="text-right" id="machine_wage_1"></td>
+				  </tr>
+		  		  <tr>
+				    <td class="text-center">2</td>
+				    <td class="text-center">
+				    	自有
+				    	<input id="machine_state_2" name="machine_state[2]" type="hidden" value="2" />
+				    </td>
+				    <td class="text-center">
+				    	<font color="blue">半</font>
+				    	<input id="machine_type_2" name="machine_type[2]" type="hidden" value="1" />
+		    		</td>
+				    <td class="text-center">
+					    	<img alt="Accept" height="16" src="/images/accept.gif?1781636538" />
+					    	<input id="machine_workers_2" name="machine_workers[2]" type="hidden" value="10" />
+		    		</td>
+				    <td class="text-center">
+					    	普通
+					    	
+					    	<input id="machine_product_2" name="machine_product[2]" type="hidden" value="1" />
+					    	<input id="transfer_2" name="transfer[2]" type="hidden" value="0" />
+					    	<input id="basic_transfer_fee_2" name="basic_transfer_fee[2]" type="hidden" value="0.0" />
+					    	<input id="transfer_period_2" name="transfer_period[2]" type="hidden" value="0" />
+					    	<input id="mainten_2" name="mainten[2]" type="hidden" value="10000.0" />
+					    	<input id="extra_mainten_2" name="extra_mainten[2]" type="hidden" value="5000.0" />
+					    	<input id="productivity_normal_2" name="productivity_normal[2]" type="hidden" value="500" />
+					    	<input id="productivity_extra_2" name="productivity_extra[2]" type="hidden" value="200" />
+		    		</td>
+				    <td class="text-center">
+				    		<select id="decision_machine_product_2" name="decision[machine_product_2]"><option value="0" selected="selected">不转产</option>
+<option value="2">智能手机</option>
+<option value="3">3G手机</option>
+<option value="4">4G手机</option></select>
+		    		</td>
+		    		<td class="text-center">
+		    				<span>
+		    					<input name="decision[machine_extra_2]" type="hidden" value="0" /><input id="decision_machine_extra_2" name="decision[machine_extra_2]" type="checkbox" value="1" />
+	    					</span>
+		    		</td>
+		    		<td class="text-right" id="machine_productivity_2"></td>
+		    		<td class="text-right" id="transfer_fee_2"></td>
+		    		<td class="text-right" id="machine_mainten_2"></td>
+		    		<td class="text-right" id="machine_wage_2"></td>
+				  </tr>
+		  		  <tr>
+				    <td class="text-center">3</td>
+				    <td class="text-center">
+				    	自有
+				    	<input id="machine_state_3" name="machine_state[3]" type="hidden" value="2" />
+				    </td>
+				    <td class="text-center">
+				    	<font color="blue">半</font>
+				    	<input id="machine_type_3" name="machine_type[3]" type="hidden" value="1" />
+		    		</td>
+				    <td class="text-center">
+					    	<img alt="Accept" height="16" src="/images/accept.gif?1781636538" />
+					    	<input id="machine_workers_3" name="machine_workers[3]" type="hidden" value="10" />
+		    		</td>
+				    <td class="text-center">
+					    	普通
+					    	
+					    	<input id="machine_product_3" name="machine_product[3]" type="hidden" value="1" />
+					    	<input id="transfer_3" name="transfer[3]" type="hidden" value="0" />
+					    	<input id="basic_transfer_fee_3" name="basic_transfer_fee[3]" type="hidden" value="0.0" />
+					    	<input id="transfer_period_3" name="transfer_period[3]" type="hidden" value="0" />
+					    	<input id="mainten_3" name="mainten[3]" type="hidden" value="10000.0" />
+					    	<input id="extra_mainten_3" name="extra_mainten[3]" type="hidden" value="5000.0" />
+					    	<input id="productivity_normal_3" name="productivity_normal[3]" type="hidden" value="500" />
+					    	<input id="productivity_extra_3" name="productivity_extra[3]" type="hidden" value="200" />
+		    		</td>
+				    <td class="text-center">
+				    		<select id="decision_machine_product_3" name="decision[machine_product_3]"><option value="0" selected="selected">不转产</option>
+<option value="2">智能手机</option>
+<option value="3">3G手机</option>
+<option value="4">4G手机</option></select>
+		    		</td>
+		    		<td class="text-center">
+		    				<span>
+		    					<input name="decision[machine_extra_3]" type="hidden" value="0" /><input id="decision_machine_extra_3" name="decision[machine_extra_3]" type="checkbox" value="1" />
+	    					</span>
+		    		</td>
+		    		<td class="text-right" id="machine_productivity_3"></td>
+		    		<td class="text-right" id="transfer_fee_3"></td>
+		    		<td class="text-right" id="machine_mainten_3"></td>
+		    		<td class="text-right" id="machine_wage_3"></td>
+				  </tr>
+		  		  <tr>
+				    <td class="text-center">4</td>
+				    <td class="text-center">
+				    	自有
+				    	<input id="machine_state_4" name="machine_state[4]" type="hidden" value="2" />
+				    </td>
+				    <td class="text-center">
+				    	<font color="blue">半</font>
+				    	<input id="machine_type_4" name="machine_type[4]" type="hidden" value="1" />
+		    		</td>
+				    <td class="text-center">
+					    	<img alt="Accept" height="16" src="/images/accept.gif?1781636538" />
+					    	<input id="machine_workers_4" name="machine_workers[4]" type="hidden" value="10" />
+		    		</td>
+				    <td class="text-center">
+					    	普通
+					    	
+					    	<input id="machine_product_4" name="machine_product[4]" type="hidden" value="1" />
+					    	<input id="transfer_4" name="transfer[4]" type="hidden" value="0" />
+					    	<input id="basic_transfer_fee_4" name="basic_transfer_fee[4]" type="hidden" value="0.0" />
+					    	<input id="transfer_period_4" name="transfer_period[4]" type="hidden" value="0" />
+					    	<input id="mainten_4" name="mainten[4]" type="hidden" value="10000.0" />
+					    	<input id="extra_mainten_4" name="extra_mainten[4]" type="hidden" value="5000.0" />
+					    	<input id="productivity_normal_4" name="productivity_normal[4]" type="hidden" value="500" />
+					    	<input id="productivity_extra_4" name="productivity_extra[4]" type="hidden" value="200" />
+		    		</td>
+				    <td class="text-center">
+				    		<select id="decision_machine_product_4" name="decision[machine_product_4]"><option value="0" selected="selected">不转产</option>
+<option value="2">智能手机</option>
+<option value="3">3G手机</option>
+<option value="4">4G手机</option></select>
+		    		</td>
+		    		<td class="text-center">
+		    				<span>
+		    					<input name="decision[machine_extra_4]" type="hidden" value="0" /><input id="decision_machine_extra_4" name="decision[machine_extra_4]" type="checkbox" value="1" />
+	    					</span>
+		    		</td>
+		    		<td class="text-right" id="machine_productivity_4"></td>
+		    		<td class="text-right" id="transfer_fee_4"></td>
+		    		<td class="text-right" id="machine_mainten_4"></td>
+		    		<td class="text-right" id="machine_wage_4"></td>
+				  </tr>
+		  		  <tr>
+				    <td class="text-center">5</td>
+				    <td class="text-center">
+				    	自有
+				    	<input id="machine_state_5" name="machine_state[5]" type="hidden" value="2" />
+				    </td>
+				    <td class="text-center">
+				    	<font color="blue">半</font>
+				    	<input id="machine_type_5" name="machine_type[5]" type="hidden" value="1" />
+		    		</td>
+				    <td class="text-center">
+					    	<img alt="Accept" height="16" src="/images/accept.gif?1781636538" />
+					    	<input id="machine_workers_5" name="machine_workers[5]" type="hidden" value="10" />
+		    		</td>
+				    <td class="text-center">
+					    	普通
+					    	
+					    	<input id="machine_product_5" name="machine_product[5]" type="hidden" value="1" />
+					    	<input id="transfer_5" name="transfer[5]" type="hidden" value="0" />
+					    	<input id="basic_transfer_fee_5" name="basic_transfer_fee[5]" type="hidden" value="0.0" />
+					    	<input id="transfer_period_5" name="transfer_period[5]" type="hidden" value="0" />
+					    	<input id="mainten_5" name="mainten[5]" type="hidden" value="10000.0" />
+					    	<input id="extra_mainten_5" name="extra_mainten[5]" type="hidden" value="5000.0" />
+					    	<input id="productivity_normal_5" name="productivity_normal[5]" type="hidden" value="500" />
+					    	<input id="productivity_extra_5" name="productivity_extra[5]" type="hidden" value="200" />
+		    		</td>
+				    <td class="text-center">
+				    		<select id="decision_machine_product_5" name="decision[machine_product_5]"><option value="0" selected="selected">不转产</option>
+<option value="2">智能手机</option>
+<option value="3">3G手机</option>
+<option value="4">4G手机</option></select>
+		    		</td>
+		    		<td class="text-center">
+		    				<span>
+		    					<input name="decision[machine_extra_5]" type="hidden" value="0" /><input id="decision_machine_extra_5" name="decision[machine_extra_5]" type="checkbox" value="1" />
+	    					</span>
+		    		</td>
+		    		<td class="text-right" id="machine_productivity_5"></td>
+		    		<td class="text-right" id="transfer_fee_5"></td>
+		    		<td class="text-right" id="machine_mainten_5"></td>
+		    		<td class="text-right" id="machine_wage_5"></td>
+				  </tr>
+		  <input id="factory_state_2" name="factory_state[2]" type="hidden" value="0" />
+		  <tr>
+	  		<th class="text-center" colspan="11">
+  				厂房2
+	  			未启用
+	  			
+	  			
+	  			
+	  			
+	  			
+	  			<img alt="Refuse" height="16" src="/images/refuse.gif?1781636538" />
+	  		</th>
+		  </tr>
+		  <input id="factory_state_3" name="factory_state[3]" type="hidden" value="0" />
+		  <tr>
+	  		<th class="text-center" colspan="11">
+  				厂房3
+	  			未启用
+	  			
+	  			
+	  			
+	  			
+	  			
+	  			<img alt="Refuse" height="16" src="/images/refuse.gif?1781636538" />
+	  		</th>
+		  </tr>
+		  <input id="factory_state_4" name="factory_state[4]" type="hidden" value="0" />
+		  <tr>
+	  		<th class="text-center" colspan="11">
+  				厂房4
+	  			未启用
+	  			
+	  			
+	  			
+	  			
+	  			
+	  			<img alt="Refuse" height="16" src="/images/refuse.gif?1781636538" />
+	  		</th>
+		  </tr>
+		<tr>
+			<th colspan="11">现金储备</th>
+		</tr>
+		<tr>
+			<td class="text-center" colspan="3">排班前现金（元）</td>
+			<td class="text-right" colspan="3" id="before_producing_cash">5,868,296.20</td>
+			<td class="text-center" colspan="3">排班后现金（元）</td>
+			<td class="text-right" colspan="2" id="after_producing_cash"></td>
+		</tr>
+	</table>
+</div>
+<div style="display:none;">
+	<table class="table table-condensed table-bordered table-striped">
+		<tr>
+			<td colspan="8">
+				制造费用核算表
+			</td>
+		</tr>
+		<tr>
+			<td></td>
+			<td class="text-center">折旧</td>
+			<td class="text-center">租金</td>
+			<td class="text-center">小计</td>
+	  		<td class="text-center">燃料和动力</td>
+			<td class="text-center">停产生产线工资</td>
+			<td class="text-center">闲班工人工资</td>
+			<td class="text-center">总计</td>
+		</tr>
+		<tr>
+			<td class="text-center">厂房</td>
+			<td class="text-right" id="fact_depre">25,000.00</td>
+			<td class="text-right" id="fact_rent">0.00</td>
+			<td class="text-right" id="fact">25,000.00</td>
+			<td class="text-right" style="vertical-align: middle;" rowspan="2" id="total_mainten"></td>
+			<td class="text-right" style="vertical-align: middle;" rowspan="2" id="spare_factories_machines">0.00</td>
+			<td class="text-right" style="vertical-align: middle;" rowspan="2" id="spare_wage">0.00</td>
+			<td class="text-right" style="vertical-align: middle;" rowspan="2" id="manufacturing_expenses">150,000.00</td>
+		</tr>
+		<tr>
+			<td class="text-center">生产线</td>
+			<td class="text-right" id="mach_depre">75,000.00</td>
+			<td class="text-right" id="mach_rent">0.00</td>
+			<td class="text-right" id="mach">75,000.00</td>
+		</tr>
+	</table>
+	<table class="table table-condensed table-bordered table-striped">
+	  <tr>
+	    <td colspan="9">
+	    	生产入库
+		</td>
+	  </tr>
+	  <tr>
+	  	<td class="text-center">序号</td>
+	  	<td class="text-center">产品</td>
+	  	<td class="text-center">产能</td>
+	  	<td class="text-center">产量</td>
+	  	<td class="text-center">原料成本</td>
+	  	<td class="text-center">工人工资成本</td>
+	  	<td class="text-center">制造费用分摊</td>
+	  </tr>
+	  	<tr>
+	  		<input id="r_d_1" name="r_d[1]" type="hidden" value="1" />
+	  		<td class="text-center">1</td>
+	  		<td class="text-center">普通</td>
+	  		<td class="text-right" id="product_productivity_1"></td>
+	  		<td class="text-center"><input id="decision_output_1" name="decision[output_1]" size="30" type="text" value="2908" /></td>
+	  		<td class="text-right" id="product_unit_cost_1"></td>
+	  		<td class="text-right" id="product_wage_cost_1"></td>
+	  		<td class="text-right" id="product_equip_cost_1"></td>
+	  	</tr>
+	  	<tr>
+	  		<input id="r_d_2" name="r_d[2]" type="hidden" value="0" />
+	  		<td class="text-center">2</td>
+	  		<td class="text-center">智能</td>
+	  		<td class="text-right" id="product_productivity_2"></td>
+	  		<td class="text-center"><input id="decision_output_2" name="decision[output_2]" size="30" type="text" value="0" /></td>
+	  		<td class="text-right" id="product_unit_cost_2"></td>
+	  		<td class="text-right" id="product_wage_cost_2"></td>
+	  		<td class="text-right" id="product_equip_cost_2"></td>
+	  	</tr>
+	  	<tr>
+	  		<input id="r_d_3" name="r_d[3]" type="hidden" value="0" />
+	  		<td class="text-center">3</td>
+	  		<td class="text-center">3G</td>
+	  		<td class="text-right" id="product_productivity_3"></td>
+	  		<td class="text-center"><input id="decision_output_3" name="decision[output_3]" size="30" type="text" value="0" /></td>
+	  		<td class="text-right" id="product_unit_cost_3"></td>
+	  		<td class="text-right" id="product_wage_cost_3"></td>
+	  		<td class="text-right" id="product_equip_cost_3"></td>
+	  	</tr>
+	  	<tr>
+	  		<input id="r_d_4" name="r_d[4]" type="hidden" value="0" />
+	  		<td class="text-center">4</td>
+	  		<td class="text-center">4G</td>
+	  		<td class="text-right" id="product_productivity_4"></td>
+	  		<td class="text-center"><input id="decision_output_4" name="decision[output_4]" size="30" type="text" value="0" /></td>
+	  		<td class="text-right" id="product_unit_cost_4"></td>
+	  		<td class="text-right" id="product_wage_cost_4"></td>
+	  		<td class="text-right" id="product_equip_cost_4"></td>
+	  	</tr>
+	</table>
+	<table class="table table-condensed table-bordered table-striped">
+	  <tr>
+	    <td colspan="9">
+	    	成品库存
+		</td>
+	  </tr>
+	  <tr>
+	  	<td class="text-center">序号</td>
+	  	<td class="text-center">产品</td>
+	  	<td class="text-center">原有数量</td>
+	  	<td class="text-center">原有价值</td>
+	  	<td class="text-center">入库数量</td>
+	  	<td class="text-center">入库成本</td>
+	  	<td class="text-center">库存总量</td>
+	  	<td class="text-center">库存价值</td>
+	  	<td class="text-center">平均成本</td>
+	  </tr>
+	  	<tr>
+	  		<td class="text-center">1</td>
+	  		<td class="text-center">普通</td>
+	  		<td class="text-right" id="last_product_inventory_1">0</td>
+	  		<td class="text-right" id="last_product_value_1">0.00</td>
+	  		<td class="text-right" id="product_output_1"></td>
+	  		<td class="text-right" id="product_cost_1"></td>
+	  		<td class="text-right" id="product_inventory_1"></td>
+	  		<td class="text-right" id="product_value_1"></td>
+	  		<td class="text-right" id="average_cost_1"></td>
+	  	</tr>
+	  	<tr>
+	  		<td class="text-center">2</td>
+	  		<td class="text-center">智能</td>
+	  		<td class="text-right" id="last_product_inventory_2">0</td>
+	  		<td class="text-right" id="last_product_value_2">0.00</td>
+	  		<td class="text-right" id="product_output_2"></td>
+	  		<td class="text-right" id="product_cost_2"></td>
+	  		<td class="text-right" id="product_inventory_2"></td>
+	  		<td class="text-right" id="product_value_2"></td>
+	  		<td class="text-right" id="average_cost_2"></td>
+	  	</tr>
+	  	<tr>
+	  		<td class="text-center">3</td>
+	  		<td class="text-center">3G</td>
+	  		<td class="text-right" id="last_product_inventory_3">0</td>
+	  		<td class="text-right" id="last_product_value_3">0.00</td>
+	  		<td class="text-right" id="product_output_3"></td>
+	  		<td class="text-right" id="product_cost_3"></td>
+	  		<td class="text-right" id="product_inventory_3"></td>
+	  		<td class="text-right" id="product_value_3"></td>
+	  		<td class="text-right" id="average_cost_3"></td>
+	  	</tr>
+	  	<tr>
+	  		<td class="text-center">4</td>
+	  		<td class="text-center">4G</td>
+	  		<td class="text-right" id="last_product_inventory_4">0</td>
+	  		<td class="text-right" id="last_product_value_4">0.00</td>
+	  		<td class="text-right" id="product_output_4"></td>
+	  		<td class="text-right" id="product_cost_4"></td>
+	  		<td class="text-right" id="product_inventory_4"></td>
+	  		<td class="text-right" id="product_value_4"></td>
+	  		<td class="text-right" id="average_cost_4"></td>
+	  	</tr>
+	</table>
+	<table class="table table-condensed table-bordered table-striped">
+		<tr>
+			<td colspan="8">原材料库存</td>
+		</tr>
+		<tr>
+			<td class="text-center">序号</td>
+			<td class="text-center">名称</td>
+			<td class="text-center">单价</td>
+			<td class="text-center">原有数量</td>
+			<td class="text-center">原有价值</td>
+			<td class="text-center">消耗数量</td>
+			<td class="text-center">剩余数量</td>
+			<td class="text-center">剩余价值</td>
+		</tr>
+			<tr>
+				<td class="text-center">1</td>
+				<td class="text-center">电子组件</td>
+				<td class="text-center">100.0</td>
+				<td class="text-right" id="unit_inventory_1">2,908</td>
+				<td class="text-right" id="unit_value_1">290,800.00</td>
+				<td class="text-right" id="unit_consume_1"></td>
+				<td class="text-right" id="unit_left_1"></td>
+				<td class="text-right" id="unit_left_value_1"></td>
+			</tr>
+			<tr>
+				<td class="text-center">2</td>
+				<td class="text-center">机壳</td>
+				<td class="text-center">20.0</td>
+				<td class="text-right" id="unit_inventory_2">2,908</td>
+				<td class="text-right" id="unit_value_2">58,160.00</td>
+				<td class="text-right" id="unit_consume_2"></td>
+				<td class="text-right" id="unit_left_2"></td>
+				<td class="text-right" id="unit_left_value_2"></td>
+			</tr>
+			<tr>
+				<td class="text-center">3</td>
+				<td class="text-center">智能模块</td>
+				<td class="text-center">300.0</td>
+				<td class="text-right" id="unit_inventory_3">0</td>
+				<td class="text-right" id="unit_value_3">0.00</td>
+				<td class="text-right" id="unit_consume_3"></td>
+				<td class="text-right" id="unit_left_3"></td>
+				<td class="text-right" id="unit_left_value_3"></td>
+			</tr>
+			<tr>
+				<td class="text-center">4</td>
+				<td class="text-center">3G模块</td>
+				<td class="text-center">300.0</td>
+				<td class="text-right" id="unit_inventory_4">0</td>
+				<td class="text-right" id="unit_value_4">0.00</td>
+				<td class="text-right" id="unit_consume_4"></td>
+				<td class="text-right" id="unit_left_4"></td>
+				<td class="text-right" id="unit_left_value_4"></td>
+			</tr>
+			<tr>
+				<td class="text-center">5</td>
+				<td class="text-center">4G模块</td>
+				<td class="text-center">500.0</td>
+				<td class="text-right" id="unit_inventory_5">0</td>
+				<td class="text-right" id="unit_value_5">0.00</td>
+				<td class="text-right" id="unit_consume_5"></td>
+				<td class="text-right" id="unit_left_5"></td>
+				<td class="text-right" id="unit_left_value_5"></td>
+			</tr>
+	</table>
+	<table class="table table-condensed table-bordered table-striped">
+		<tr>
+			<th colspan="4">现金储备</th>
+		</tr>
+		<tr>
+			<td class="text-center">生产前现金（元）</td>
+			<td class="text-right" id="before_warehouse_cash">5,868,296.20</td>
+			<td class="text-center">生产后现金（元）</td>
+			<td class="text-right" id="after_warehouse_cash"></td>
+		</tr>
+	</table>
+</div>
+<div >
+	<table class="table table-condensed table-bordered table-striped">
+	  	<tr>
+	    	<th colspan="10">
+	    		交货决策
+			</th>
+	  	</tr>
+			<tr>
+				<th class="text-center" colspan="10" id="product_line_1"></th>
+			</tr>
+		  	<tr>
+			  	<td class="text-center">序号</td>
+			  	<td class="text-center">市场</td>
+			  	<td class="text-center">单价</td>
+			  	<td class="text-center">订单数量</td>
+			  	<td class="text-center">订单售价</td>
+			  	<td class="text-center">交货数量</td>
+			  	<td class="text-center">运输总支出</td>
+			  	<td class="text-center">实际售价</td>
+			  	<td class="text-center">增值税</td>
+			  	<td class="text-center">违约罚金</td>
+		  	</tr>
+				<input id="transport_1" name="transport[1]" type="hidden" value="5.0" />
+				<tr>
+					<td class="text-center">1</td>
+					<td class="text-center">东部</td>
+					<td class="text-center" id="price_1_1">400.00</td>
+					<td class="text-center" id="order_1_1">1,828</td>
+					<td class="text-center">731,200.00</td>
+					<td class="text-center"><input id="decision_deliver_1_1" name="decision[deliver_1_1]" size="30" type="text" value="1828" /></td>
+					<td class="text-center" id="transport_and_tax_1_1"></td>
+					<td class="text-center" id="revenue_1_1"></td>
+					<td class="text-center" id="tax_1_1"></td>
+					<td class="text-center" id="penalty_1_1"></td>
+				</tr>
+				<input id="transport_2" name="transport[2]" type="hidden" value="10.0" />
+				<tr>
+					<td class="text-center">2</td>
+					<td class="text-center">南部</td>
+					<td class="text-center" id="price_1_2">400.00</td>
+					<td class="text-center" id="order_1_2">1,080</td>
+					<td class="text-center">432,000.00</td>
+					<td class="text-center"><input id="decision_deliver_1_2" name="decision[deliver_1_2]" size="30" type="text" value="1080" /></td>
+					<td class="text-center" id="transport_and_tax_1_2"></td>
+					<td class="text-center" id="revenue_1_2"></td>
+					<td class="text-center" id="tax_1_2"></td>
+					<td class="text-center" id="penalty_1_2"></td>
+				</tr>
+				<input id="transport_3" name="transport[3]" type="hidden" value="15.0" />
+				<tr>
+					<td class="text-center">3</td>
+					<td class="text-center">北部</td>
+					<td class="text-center" id="price_1_3">400.00</td>
+					<td class="text-center" id="order_1_3">0</td>
+					<td class="text-center">0.00</td>
+					<td class="text-center"><input id="decision_deliver_1_3" name="decision[deliver_1_3]" size="30" type="text" value="0" /></td>
+					<td class="text-center" id="transport_and_tax_1_3"></td>
+					<td class="text-center" id="revenue_1_3"></td>
+					<td class="text-center" id="tax_1_3"></td>
+					<td class="text-center" id="penalty_1_3"></td>
+				</tr>
+				<input id="transport_4" name="transport[4]" type="hidden" value="20.0" />
+				<tr>
+					<td class="text-center">4</td>
+					<td class="text-center">西部</td>
+					<td class="text-center" id="price_1_4">400.00</td>
+					<td class="text-center" id="order_1_4">0</td>
+					<td class="text-center">0.00</td>
+					<td class="text-center"><input id="decision_deliver_1_4" name="decision[deliver_1_4]" size="30" type="text" value="0" /></td>
+					<td class="text-center" id="transport_and_tax_1_4"></td>
+					<td class="text-center" id="revenue_1_4"></td>
+					<td class="text-center" id="tax_1_4"></td>
+					<td class="text-center" id="penalty_1_4"></td>
+				</tr>
+			<tr>
+				<th class="text-center" colspan="10" id="product_line_2"></th>
+			</tr>
+		  	<tr>
+			  	<td class="text-center">序号</td>
+			  	<td class="text-center">市场</td>
+			  	<td class="text-center">单价</td>
+			  	<td class="text-center">订单数量</td>
+			  	<td class="text-center">订单售价</td>
+			  	<td class="text-center">交货数量</td>
+			  	<td class="text-center">运输总支出</td>
+			  	<td class="text-center">实际售价</td>
+			  	<td class="text-center">增值税</td>
+			  	<td class="text-center">违约罚金</td>
+		  	</tr>
+				
+				<tr>
+					<td class="text-center">5</td>
+					<td class="text-center">东部</td>
+					<td class="text-center" id="price_2_1">800.00</td>
+					<td class="text-center" id="order_2_1">0</td>
+					<td class="text-center">0.00</td>
+					<td class="text-center"><input id="decision_deliver_2_1" name="decision[deliver_2_1]" size="30" type="text" value="0" /></td>
+					<td class="text-center" id="transport_and_tax_2_1"></td>
+					<td class="text-center" id="revenue_2_1"></td>
+					<td class="text-center" id="tax_2_1"></td>
+					<td class="text-center" id="penalty_2_1"></td>
+				</tr>
+				
+				<tr>
+					<td class="text-center">6</td>
+					<td class="text-center">南部</td>
+					<td class="text-center" id="price_2_2">800.00</td>
+					<td class="text-center" id="order_2_2">0</td>
+					<td class="text-center">0.00</td>
+					<td class="text-center"><input id="decision_deliver_2_2" name="decision[deliver_2_2]" size="30" type="text" value="0" /></td>
+					<td class="text-center" id="transport_and_tax_2_2"></td>
+					<td class="text-center" id="revenue_2_2"></td>
+					<td class="text-center" id="tax_2_2"></td>
+					<td class="text-center" id="penalty_2_2"></td>
+				</tr>
+				
+				<tr>
+					<td class="text-center">7</td>
+					<td class="text-center">北部</td>
+					<td class="text-center" id="price_2_3">800.00</td>
+					<td class="text-center" id="order_2_3">0</td>
+					<td class="text-center">0.00</td>
+					<td class="text-center"><input id="decision_deliver_2_3" name="decision[deliver_2_3]" size="30" type="text" value="0" /></td>
+					<td class="text-center" id="transport_and_tax_2_3"></td>
+					<td class="text-center" id="revenue_2_3"></td>
+					<td class="text-center" id="tax_2_3"></td>
+					<td class="text-center" id="penalty_2_3"></td>
+				</tr>
+				
+				<tr>
+					<td class="text-center">8</td>
+					<td class="text-center">西部</td>
+					<td class="text-center" id="price_2_4">800.00</td>
+					<td class="text-center" id="order_2_4">0</td>
+					<td class="text-center">0.00</td>
+					<td class="text-center"><input id="decision_deliver_2_4" name="decision[deliver_2_4]" size="30" type="text" value="0" /></td>
+					<td class="text-center" id="transport_and_tax_2_4"></td>
+					<td class="text-center" id="revenue_2_4"></td>
+					<td class="text-center" id="tax_2_4"></td>
+					<td class="text-center" id="penalty_2_4"></td>
+				</tr>
+			<tr>
+				<th class="text-center" colspan="10" id="product_line_3"></th>
+			</tr>
+		  	<tr>
+			  	<td class="text-center">序号</td>
+			  	<td class="text-center">市场</td>
+			  	<td class="text-center">单价</td>
+			  	<td class="text-center">订单数量</td>
+			  	<td class="text-center">订单售价</td>
+			  	<td class="text-center">交货数量</td>
+			  	<td class="text-center">运输总支出</td>
+			  	<td class="text-center">实际售价</td>
+			  	<td class="text-center">增值税</td>
+			  	<td class="text-center">违约罚金</td>
+		  	</tr>
+				
+				<tr>
+					<td class="text-center">9</td>
+					<td class="text-center">东部</td>
+					<td class="text-center" id="price_3_1">1,200.00</td>
+					<td class="text-center" id="order_3_1">0</td>
+					<td class="text-center">0.00</td>
+					<td class="text-center"><input id="decision_deliver_3_1" name="decision[deliver_3_1]" size="30" type="text" value="0" /></td>
+					<td class="text-center" id="transport_and_tax_3_1"></td>
+					<td class="text-center" id="revenue_3_1"></td>
+					<td class="text-center" id="tax_3_1"></td>
+					<td class="text-center" id="penalty_3_1"></td>
+				</tr>
+				
+				<tr>
+					<td class="text-center">10</td>
+					<td class="text-center">南部</td>
+					<td class="text-center" id="price_3_2">1,200.00</td>
+					<td class="text-center" id="order_3_2">0</td>
+					<td class="text-center">0.00</td>
+					<td class="text-center"><input id="decision_deliver_3_2" name="decision[deliver_3_2]" size="30" type="text" value="0" /></td>
+					<td class="text-center" id="transport_and_tax_3_2"></td>
+					<td class="text-center" id="revenue_3_2"></td>
+					<td class="text-center" id="tax_3_2"></td>
+					<td class="text-center" id="penalty_3_2"></td>
+				</tr>
+				
+				<tr>
+					<td class="text-center">11</td>
+					<td class="text-center">北部</td>
+					<td class="text-center" id="price_3_3">1,200.00</td>
+					<td class="text-center" id="order_3_3">0</td>
+					<td class="text-center">0.00</td>
+					<td class="text-center"><input id="decision_deliver_3_3" name="decision[deliver_3_3]" size="30" type="text" value="0" /></td>
+					<td class="text-center" id="transport_and_tax_3_3"></td>
+					<td class="text-center" id="revenue_3_3"></td>
+					<td class="text-center" id="tax_3_3"></td>
+					<td class="text-center" id="penalty_3_3"></td>
+				</tr>
+				
+				<tr>
+					<td class="text-center">12</td>
+					<td class="text-center">西部</td>
+					<td class="text-center" id="price_3_4">1,200.00</td>
+					<td class="text-center" id="order_3_4">0</td>
+					<td class="text-center">0.00</td>
+					<td class="text-center"><input id="decision_deliver_3_4" name="decision[deliver_3_4]" size="30" type="text" value="0" /></td>
+					<td class="text-center" id="transport_and_tax_3_4"></td>
+					<td class="text-center" id="revenue_3_4"></td>
+					<td class="text-center" id="tax_3_4"></td>
+					<td class="text-center" id="penalty_3_4"></td>
+				</tr>
+			<tr>
+				<th class="text-center" colspan="10" id="product_line_4"></th>
+			</tr>
+		  	<tr>
+			  	<td class="text-center">序号</td>
+			  	<td class="text-center">市场</td>
+			  	<td class="text-center">单价</td>
+			  	<td class="text-center">订单数量</td>
+			  	<td class="text-center">订单售价</td>
+			  	<td class="text-center">交货数量</td>
+			  	<td class="text-center">运输总支出</td>
+			  	<td class="text-center">实际售价</td>
+			  	<td class="text-center">增值税</td>
+			  	<td class="text-center">违约罚金</td>
+		  	</tr>
+				
+				<tr>
+					<td class="text-center">13</td>
+					<td class="text-center">东部</td>
+					<td class="text-center" id="price_4_1">1,500.00</td>
+					<td class="text-center" id="order_4_1">0</td>
+					<td class="text-center">0.00</td>
+					<td class="text-center"><input id="decision_deliver_4_1" name="decision[deliver_4_1]" size="30" type="text" value="0" /></td>
+					<td class="text-center" id="transport_and_tax_4_1"></td>
+					<td class="text-center" id="revenue_4_1"></td>
+					<td class="text-center" id="tax_4_1"></td>
+					<td class="text-center" id="penalty_4_1"></td>
+				</tr>
+				
+				<tr>
+					<td class="text-center">14</td>
+					<td class="text-center">南部</td>
+					<td class="text-center" id="price_4_2">1,500.00</td>
+					<td class="text-center" id="order_4_2">0</td>
+					<td class="text-center">0.00</td>
+					<td class="text-center"><input id="decision_deliver_4_2" name="decision[deliver_4_2]" size="30" type="text" value="0" /></td>
+					<td class="text-center" id="transport_and_tax_4_2"></td>
+					<td class="text-center" id="revenue_4_2"></td>
+					<td class="text-center" id="tax_4_2"></td>
+					<td class="text-center" id="penalty_4_2"></td>
+				</tr>
+				
+				<tr>
+					<td class="text-center">15</td>
+					<td class="text-center">北部</td>
+					<td class="text-center" id="price_4_3">1,500.00</td>
+					<td class="text-center" id="order_4_3">0</td>
+					<td class="text-center">0.00</td>
+					<td class="text-center"><input id="decision_deliver_4_3" name="decision[deliver_4_3]" size="30" type="text" value="0" /></td>
+					<td class="text-center" id="transport_and_tax_4_3"></td>
+					<td class="text-center" id="revenue_4_3"></td>
+					<td class="text-center" id="tax_4_3"></td>
+					<td class="text-center" id="penalty_4_3"></td>
+				</tr>
+				
+				<tr>
+					<td class="text-center">16</td>
+					<td class="text-center">西部</td>
+					<td class="text-center" id="price_4_4">1,500.00</td>
+					<td class="text-center" id="order_4_4">0</td>
+					<td class="text-center">0.00</td>
+					<td class="text-center"><input id="decision_deliver_4_4" name="decision[deliver_4_4]" size="30" type="text" value="0" /></td>
+					<td class="text-center" id="transport_and_tax_4_4"></td>
+					<td class="text-center" id="revenue_4_4"></td>
+					<td class="text-center" id="tax_4_4"></td>
+					<td class="text-center" id="penalty_4_4"></td>
+				</tr>
+		<tr>
+			<th colspan="10">现金储备</th>
+		</tr>
+		<tr>
+			<td class="text-center" colspan="3">交货前现金（元）</td>
+			<td class="text-right" colspan="2" id="before_delivering_cash">5,868,296.20</td>
+			<td class="text-center" colspan="2">交货后现金（元）</td>
+			<td class="text-right" colspan="3" id="after_delivering_cash"></td>
+		</tr>
+	</table>
+</div>
+<script type="text/javascript">
+	function cal_cash()
+		{
+			var product_productivities=[0,0,0,0,0]
+			var product_cost=[0,0.0,0.0,0.0,0.0]
+			var normal_wage = 10000.0
+			var extra_wage = 6000.0
+      		var machine_products=[]
+      		var machine_productivities=[]
+      		var machine_wages=[]
+      		var machine_maintens=[]
+			var cash=9999999999999999.0
+			if('delivering'=='producing')
+			{
+				var before_cash=5868296.197384643
+				cash=before_cash
+				$('#before_producing_cash').html(money(before_cash))
+			}
+			for (var number = 1; number <= 20 ; number++) {
+				machine_products[number]=0
+				machine_wages[number]=0.0
+				machine_maintens[number]=0.0
+				machine_productivities[number]=0
+				var factory_state=re_int($('#factory_state_'+Math.floor((number+4)/5)).val())
+				if(factory_state==1||factory_state==2||factory_state==3)
+				{
+					var machine_state=re_int($('#machine_state_'+number).val())
+					if(machine_state==1 || machine_state==2 || machine_state==3)
+					{
+						var machine_type=re_int($('#machine_type_'+number).val())
+						var machine_workers=re_int($('#machine_workers_'+number).val())
+						if(machine_workers>0)
+						{
+							var transfer_fee=0.0
+							machine_wages[number]+=normal_wage*machine_workers
+							var machine_product=re_int($('#machine_product_'+number).val())
+							var transfer=re_int($('#transfer_'+number).val())
+							var new_machine_product=$('#decision_machine_product_'+number).val()
+							if(new_machine_product!=0)
+							{
+								if(machine_product==0)
+								{
+									machine_product=new_machine_product
+									transfer=0
+								}
+								else
+								{
+									transfer_fee=re_money($('#basic_transfer_fee_'+number).val())
+									if(cash<transfer_fee)
+									{
+										if('producing'=='delivering') alert('无法支付转产费，生产线'+number+'转产失败')
+										new_machine_product=0
+										$('#decision_machine_product_'+number).val(new_machine_product)
+									}
+									else
+									{
+										cash-=transfer_fee
+										//cost+=transfer_fee
+										var transfer_period=re_int($('#transfer_period_'+number).val())
+										transfer=transfer_period
+										machine_product=new_machine_product
+										$('#transfer_fee_'+number).html(money(transfer_fee))
+									}
+								}
+							}
+							var mainten=0.0
+							if(transfer==0)
+							{
+								mainten=re_money($('#mainten_'+number).val())
+								if($('#decision_machine_extra_'+number).is(':checked'))
+								{
+									mainten+=re_money($('#extra_mainten_'+number).val())
+								}
+								if(cash<mainten&&machine_product>0)
+								{
+									if('producing'=='delivering') alert('燃料和动力费用不足，生产线'+number+'停产')
+									machine_product=0
+								}
+							}
+							else
+							{
+								machine_product=0
+								if($('#decision_machine_extra_'+number).is(':checked'))
+								{
+									if('delivering'=='producing') alert('生产线'+number+'转产，不能加班')
+									$('#decision_machine_extra_'+number).attr('checked',false)
+								}
+							}
+							if(machine_product==0)
+							{
+								mainten=0
+								var productivity=0
+							}
+							else
+							{
+								var productivity_normal=re_int($('#productivity_normal_'+number).val())
+								var productivity=productivity_normal
+								if($('#decision_machine_extra_'+number).is(':checked'))
+								{
+									var productivity_extra=re_int($('#productivity_extra_'+number).val())
+									productivity+=productivity_extra
+									machine_wages[number]+=extra_wage*machine_workers
+								}
+							}
+							cash-=mainten
+							machine_maintens[number]=mainten
+							$('#transfer_fee_'+number).html(money(transfer_fee))
+							$('#machine_wage_'+number).html(money(machine_wages[number]))
+							$('#machine_mainten_'+number).html(money(machine_maintens[number]))
+							machine_productivities[number]=productivity
+							machine_products[number]=machine_product
+							$('#machine_productivity_'+number).html(int(machine_productivities[number]))
+						}
+					}
+				}
+			}
+			if('delivering'=='producing')
+			{
+				$('#after_producing_cash').html(money(cash))
+				$('#decision_producing').val(before_cash-cash)
+			}
+			var total_mainten=0.0
+			for(var number=1;number<=20;number++)
+			{
+				total_mainten+=machine_maintens[number]
+			}
+			$('#total_mainten').html(money(total_mainten))
+			cash=9999999999999999.0
+			if('delivering'=='warehouse')
+			{
+				before_cash=5868296.197384643
+				cash=before_cash
+				$('#before_warehouse_cash').html(money(before_cash))
+			}
+			var product_unit=[]
+			var product_name=[]
+			var unit_name=[]
+			var unit_prices=[]
+				product_unit[1]=[]
+				product_name[1]='普通手机'
+					product_unit[1][1] = 1
+					product_unit[1][2] = 1
+					product_unit[1][3] = 0
+					product_unit[1][4] = 0
+					product_unit[1][5] = 0
+				product_unit[2]=[]
+				product_name[2]='智能手机'
+					product_unit[2][1] = 1
+					product_unit[2][2] = 1
+					product_unit[2][3] = 1
+					product_unit[2][4] = 0
+					product_unit[2][5] = 0
+				product_unit[3]=[]
+				product_name[3]='3G手机'
+					product_unit[3][1] = 1
+					product_unit[3][2] = 1
+					product_unit[3][3] = 1
+					product_unit[3][4] = 1
+					product_unit[3][5] = 0
+				product_unit[4]=[]
+				product_name[4]='4G手机'
+					product_unit[4][1] = 1
+					product_unit[4][2] = 1
+					product_unit[4][3] = 1
+					product_unit[4][4] = 0
+					product_unit[4][5] = 1
+				unit_name[1] = '电子组件'
+				unit_name[2] = '机壳'
+				unit_name[3] = '智能模块'
+				unit_name[4] = '3G模块'
+				unit_name[5] = '4G模块'
+			var unit_inventory=[]
+			var unit_value=[]
+			var unit_left=[]
+			var unit_left_value=[]
+			var product_outputs=[]
+			var product_unit_costs=[]
+			var total_output=0
+			var product_wage_costs=[0.0,0.0,0.0,0.0,0.0]
+			var product_equip_costs=[0.0,0.0,0.0,0.0,0.0]
+			var spare_factories_machines=0.0
+			var manufacturing_expenses=re_money($('#mach').html())+re_money($('#fact').html())+total_mainten+re_money($('#spare_wage').html())
+			for(var number=1;number<=20;number++)
+			{
+				machine_product=machine_products[number]
+				if(machine_product==0)
+				{
+					spare_factories_machines+=machine_wages[number]
+				}
+				else
+				{
+					product_wage_costs[machine_product]+=machine_wages[number]
+					product_productivities[machine_product]+=machine_productivities[number]
+				}
+			}
+			for(var number=1;number<=5;number++)
+			{
+				unit_left[number]=unit_inventory[number]=re_int($('#unit_inventory_'+number).html())
+				unit_left_value[number]=unit_value[number]=re_money($('#unit_value_'+number).html())
+			}
+			for(var prod_id=1;prod_id<=4;prod_id++)
+			{
+				$('#product_productivity_'+prod_id).html(int(product_productivities[prod_id]))
+				var output=re_int($('#decision_output_'+prod_id).val())
+				if(re_int($('#r_d_'+prod_id).val())!='1' && output>0)
+				{	
+					if('warehouse'=='delivering') alert(product_name[prod_id]+'未完成研发，不能生产')
+					output=0
+				}
+				if(output>product_productivities[prod_id] && output>0)
+				{	
+					if('warehouse'=='delivering') alert(product_name[prod_id]+'产量超过产能')
+					output=product_productivities[prod_id]
+					if(output<0) output=0
+				}
+				for(var unit_id=1;unit_id<=5;unit_id++)
+				{
+					if(output*product_unit[prod_id][unit_id]>unit_left[unit_id] && output>0)
+					{
+						if('warehouse'=='delivering') alert(unit_name[unit_id]+'不足,'+product_name[prod_id]+'产量减少')
+						output=Math.floor(unit_left[unit_id]/product_unit[prod_id][unit_id])
+						if(output<0) output=0
+					}
+				}
+				product_unit_costs[prod_id]=0.0
+				for(var unit_id=1;unit_id<=5;unit_id++)
+				{
+					if(output*product_unit[prod_id][unit_id]>0 && unit_inventory[unit_id]>0)
+					{
+						var unit_consume=unit_value[unit_id]*output*product_unit[prod_id][unit_id]/unit_inventory[unit_id]
+						unit_left[unit_id]-=output*product_unit[prod_id][unit_id]
+						product_unit_costs[prod_id]+=unit_consume
+					}
+				}
+				total_output+=output
+				$('#decision_output_'+prod_id).val(output)
+				if(output==0)
+				{
+					spare_factories_machines+=product_wage_costs[prod_id]
+					product_wage_costs[prod_id]=0
+					product_equip_costs[prod_id]=0
+				}
+				product_outputs[prod_id]=output
+			}
+			manufacturing_expenses+=spare_factories_machines
+			$('#spare_factories_machines').html(money(spare_factories_machines))
+			$('#manufacturing_expenses').html(money(manufacturing_expenses))
+			if(total_output>0)
+			{
+				for(var prod_id=1;prod_id<=4;prod_id++)
+				{
+					product_equip_costs[prod_id]=re_money($('#manufacturing_expenses').html())*product_outputs[prod_id]/total_output
+				}
+			}
+			for(var prod_id=1;prod_id<=4;prod_id++)
+			{
+				$('#product_unit_cost_'+prod_id).html(money(product_unit_costs[prod_id]))
+				$('#product_wage_cost_'+prod_id).html(money(product_wage_costs[prod_id]))
+				$('#product_equip_cost_'+prod_id).html(money(product_equip_costs[prod_id]))
+				var product_inventory=re_int($('#last_product_inventory_'+prod_id).html())
+				product_inventory+=product_outputs[prod_id]
+				var product_value=re_money($('#last_product_value_'+prod_id).html())
+				var cost=product_wage_costs[prod_id]+product_equip_costs[prod_id]+product_unit_costs[prod_id]
+				product_value+=cost
+				$('#product_output_'+prod_id).html(int(product_outputs[prod_id]))
+				$('#product_cost_'+prod_id).html(money(cost))
+				$('#product_inventory_'+prod_id).html(int(product_inventory))
+				$('#product_value_'+prod_id).html(money(product_value))
+				$('#average_cost_'+prod_id).html(money((product_inventory>0) ? (product_value/product_inventory) : 0))
+			}
+			for(var unit_id=1;unit_id<=5;unit_id++)
+			{
+				$('#unit_left_'+unit_id).html(int(unit_left[unit_id]))
+				$('#unit_consume_'+unit_id).html(int(unit_inventory[unit_id]-unit_left[unit_id]))
+				$('#unit_left_value_'+unit_id).html(money(unit_inventory[unit_id]>0 ? unit_left[unit_id]*unit_value[unit_id]/unit_inventory[unit_id] : 0.0))
+			}
+			if('delivering'=='warehouse')
+			{
+				$('#after_warehouse_cash').html(money(cash))
+				$('#decision_warehouse').val(before_cash-cash)
+			}
+			cash=9999999999999999
+			if('delivering'=='delivering')
+			{
+				before_cash=5868296.197384643
+				cash=before_cash
+				$('#before_delivering_cash').html(money(before_cash))
+			}
+			var mark_name=[]
+				mark_name[1]='东部市场'
+				mark_name[2]='南部市场'
+				mark_name[3]='北部市场'
+				mark_name[4]='西部市场'
+			var penalty=25.0
+			for(var prod=1;prod<=4;prod++)
+			{
+				var product_inventory=re_int($('#product_inventory_'+prod).html())
+				var product_left=product_inventory
+				for(var mark=1;mark<=4;mark++)
+				{
+					var deliver=re_int($('#decision_deliver_'+prod+'_'+mark).val())
+					var order=re_int($('#order_'+prod+'_'+mark).html())
+					if(deliver>order && deliver>0)
+					{
+						if('delivering'=='delivering') alert(product_name[prod]+mark_name[mark]+'订单交付超过订单')
+						deliver=order
+						if(deliver<0) deliver=0
+					}
+					if(deliver>product_left && deliver>0)
+					{
+						if('delivering'=='delivering') alert(product_name[prod]+mark_name[mark]+'订单交付超过库存')
+						deliver=product_left
+						if(deliver<0) deliver=0
+					}
+					var low_tax_rate=9.0
+					var transport=re_money($('#transport_'+mark).val())*(1+low_tax_rate/100.0)
+					var transports_and_tax=transport*deliver
+					if(cash<transports_and_tax && deliver>0)
+					{
+						if('delivering'=='delivering') alert('现金不足，不能支付'+product_name[prod]+mark_name[mark]+'运费')
+						deliver=Math.floor(cash/transport)
+						if(deliver<0) deliver=0
+					}
+					$('#decision_deliver_'+prod+'_'+mark).val(deliver)
+					transports_and_tax=transport*deliver
+					cash-=transports_and_tax
+					$('#transport_and_tax_'+prod+'_'+mark).html(money(transports_and_tax))
+					var price=re_money($('#price_'+prod+'_'+mark).html())
+					$('#revenue_'+prod+'_'+mark).html(money(price*deliver))
+					$('#tax_'+prod+'_'+mark).html(money(price*deliver*13.0/100.0))
+					$('#penalty_'+prod+'_'+mark).html(money(price*(order-deliver)*penalty/100.0))
+					product_left-=deliver
+				}
+				$('#product_line_'+prod).html(product_name[prod]+' 全部库存：'+int(product_inventory)+' 剩余库存：'+int(product_left))
+			}
+			if('delivering'=='delivering')
+			{
+				$('#after_delivering_cash').html(money(cash))
+				$('#decision_delivering').val(before_cash-cash)
+			}
+		}
+	$(document).ready(
+		function()
+			{
+				for (var i = 1; i <= 20; i++) {
+					$('#decision_machine_product_'+i).change(cal_cash)
+					$('#decision_machine_extra_'+i).change(cal_cash)
+				}
+				for(var i=1;i<=4;i++)
+				{
+					$('#decision_output_'+i).change(cal_cash)
+				}
+				for(var i=1;i<=4;i++)
+				{
+					for(var j=1;j<=4;j++)
+					{
+						$('#decision_deliver_'+i+'_'+j).change(cal_cash)
+					}
+				}
+				cal_cash()
+			}
+	)
+</script>
+<input id="decision_delivering" name="decision[delivering]" type="hidden" value="0" />
+<span>
+	<input class="btn btn-primary btn-lg" name="commit" onclick="return confirm(&#x27;确定吗？&#x27;)" type="submit" value="提交交货决策" />
+</span>
+        <span>
+          <input class="btn btn-primary btn-lg" name="commit" onclick="return confirm(&#x27;确定吗？&#x27;)" type="submit" value="临时保存" />
+        </span>
+     </td>
+   </tr>
+</table>
+<script>alert('当前决策只能查看不能保存，前序决策尚未完成，当前决策由供应链经理负责，你在团队中的角色是总经理、供应链经理、财务经理');</script>
+
+              <div id='help' style="clear: both;">
+                
+
+              </div>
+              <div class="clear"></div>
+              
+              <div class="text-center clear" style="margin-top: 1em;">
+              <!--
+                <input class="btn btn-primary btn-lg" name="commit" onclick="return check_number()" type="submit" value="提  交" />
+              -->
+              </div>
+</form>    </div>
+
+<br/>
+
+<div class="modal fade" id="waitDlg" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-body">
+        <p class="text-center">请稍等...</p>  
+      </div>
+    </div>
+  </div>
+</div>
+
+
+                </div>
+            <div class="clear"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel panel-default round">
+    <div class="panel-body">
+        <div id="footer_left">
+            全国企业经营竞争模拟大赛组委会
+            <span class="foot_tip" id="foot_tip"></span>
+        </div>
+        <div id="footer_right">
+            <a href="https://beian.miit.gov.cn">京ICP备09047967号-5</a>
+        </div>
+        <div class="clear"></div>
+    </div>
+</div>
+
+</div>
+
+</body>
+</html>

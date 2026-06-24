@@ -1,0 +1,22 @@
+site:
+  base_url: https://www.bizwar.cn
+game:
+  gameid: ""
+  teamid: ""
+  periodid: ""
+excel:
+  input_sheet: 录入
+  output_sheet: 回填
+  path: ""
+  out_path: ""
+browser:
+  channel: chrome
+  headless: false
+paths:
+  storage_state: state/auth.json
+  import_state: state/import_state.json
+  export_state: state/export_state.json
+  artifacts: artifacts
+  chrome_profile: state/chrome_profile
+  import_config: config/import.yaml
+  export_config: config/export.yaml
