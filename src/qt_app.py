@@ -55,7 +55,7 @@ class UiBridge(QObject):
 class BizwarQtApp(QMainWindow):
     def __init__(self) -> None:
         super().__init__()
-        self.setWindowTitle("BizWar 桌面配置器")
+        self.setWindowTitle("workbook-studio")
         self.resize(1280, 820)
         self.setMinimumSize(1050, 680)
 
@@ -100,7 +100,7 @@ class BizwarQtApp(QMainWindow):
         open_btn.clicked.connect(self.open_browser)
         login_btn.clicked.connect(self.check_login)
         save_btn.clicked.connect(self.save_all)
-        top_layout.addWidget(QLabel("BizWar 配置器"))
+        top_layout.addWidget(QLabel("workbook-studio"))
         top_layout.addStretch()
         top_layout.addWidget(self.game_label)
         top_layout.addSpacing(16)
@@ -183,9 +183,9 @@ class BizwarQtApp(QMainWindow):
         self.output_sheet = QLineEdit()
         self.browser_channel = QLineEdit()
         form.addRow("站点地址", self.base_url)
-        form.addRow("Game ID", self.gameid)
-        form.addRow("Team ID", self.teamid)
-        form.addRow("Period ID", self.periodid)
+        form.addRow("BizWar Game ID（可选）", self.gameid)
+        form.addRow("BizWar Team ID（可选）", self.teamid)
+        form.addRow("BizWar Period ID（可选）", self.periodid)
         form.addRow("业务 Excel", _path_row(self.excel_path, self._browse_excel, "选择/导入"))
         form.addRow("导出保存路径", _path_row(self.out_excel_path, self._browse_out_excel))
         form.addRow("默认录入 Sheet", self.input_sheet)
@@ -393,7 +393,7 @@ class BizwarQtApp(QMainWindow):
         path, _ = QFileDialog.getSaveFileName(
             self,
             "导出配置模板",
-            "dataSources/bizwar_config_template.xlsx",
+            "dataSources/workbook_config_template.xlsx",
             "Excel (*.xlsx)",
         )
         if not path:
@@ -406,8 +406,11 @@ class BizwarQtApp(QMainWindow):
             try:
                 project = self._project_from_ui()
                 page = self.browser.open(project.session.browser_channel)
-                goto_and_wait(page, project.session.base_url + "/")
-                status = "Chrome: 已打开，已登录" if is_logged_in(page) else "Chrome: 已打开，未登录"
+                goto_and_wait(page, _first_target_url(project))
+                if _uses_generic_urls(project):
+                    status = "Chrome: 已打开；如目标网站需要登录，请在浏览器中手动完成"
+                else:
+                    status = "Chrome: 已打开，已登录" if is_logged_in(page) else "Chrome: 已打开，未登录"
                 self.bridge.browser_status.emit(status)
                 self.bridge.log.emit(status)
             except Exception as exc:
@@ -420,9 +423,13 @@ class BizwarQtApp(QMainWindow):
             try:
                 if not self.browser.is_open:
                     self.browser.open(self._project_from_ui().session.browser_channel)
+                project = self._project_from_ui()
                 page = self.browser.get_page()
-                goto_and_wait(page, self._project_from_ui().session.base_url + "/")
-                status = "登录状态：已登录" if is_logged_in(page) else "登录状态：未登录"
+                goto_and_wait(page, _first_target_url(project))
+                if _uses_generic_urls(project):
+                    status = "通用网站：请以浏览器页面实际状态为准，登录态会随 Chrome 配置保留"
+                else:
+                    status = "登录状态：已登录" if is_logged_in(page) else "登录状态：未登录"
                 self.bridge.log.emit(status)
             except Exception as exc:
                 self.bridge.error.emit(str(exc))
@@ -675,6 +682,17 @@ def _format_state(label: str, path: str, total: int) -> str:
         return f"{label}：未开始（共 {total} 页）"
     current = total if state.status == "done" else min(state.current_index + 1, total)
     return f"{label}：{state.status}，第 {current}/{total} 页，已完成 {len(state.completed_parts)} 页"
+
+
+def _uses_generic_urls(project: ProjectConfig) -> bool:
+    return any(page.enabled and bool(page.url) for page in project.pages)
+
+
+def _first_target_url(project: ProjectConfig) -> str:
+    for page in sorted(project.pages, key=lambda item: item.order):
+        if page.enabled and page.url:
+            return page.url
+    return project.session.base_url.rstrip("/") + "/"
 
 
 def main() -> None:

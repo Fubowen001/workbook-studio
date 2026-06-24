@@ -30,7 +30,7 @@ from src.bizwar_web import BizwarContext, UserAction, ensure_logged_in, goto_and
 class BizwarGuiApp:
     def __init__(self) -> None:
         self.root = tk.Tk()
-        self.root.title("BizWar 自动录入")
+        self.root.title("workbook-studio")
         self.root.geometry("1100x720")
         self.root.minsize(900, 600)
 

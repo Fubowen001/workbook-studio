@@ -154,6 +154,12 @@ def read_field_value(page: Page, css: str, field_type: str = "input") -> str:
     raise ValueError(f"Unsupported field_type: {field_type}")
 
 
+def locator_for(page: Page, selector: str):
+    if selector.strip().startswith("//"):
+        return page.locator(f"xpath={selector}")
+    return page.locator(selector)
+
+
 def click_submit_by_text(page: Page, submit_text: str) -> None:
     if not submit_text:
         raise ValueError("submit text is empty in config")
@@ -162,6 +168,19 @@ def click_submit_by_text(page: Page, submit_text: str) -> None:
         button = page.get_by_role("button", name=submit_text)
     button.first.wait_for(state="visible", timeout=15000)
     button.first.click()
+
+
+def click_submit_by_rule(page: Page, *, mode: str, submit_text: str = "", selector: str = "") -> None:
+    if mode == "none":
+        return
+    if mode == "selector":
+        if not selector:
+            raise ValueError("submit selector is empty in config")
+        button = locator_for(page, selector)
+        button.first.wait_for(state="visible", timeout=15000)
+        button.first.click()
+        return
+    click_submit_by_text(page, submit_text)
 
 
 def take_debug_artifacts(page: Page, out_dir: str, prefix: str, extra: dict[str, Any]) -> None:
@@ -182,11 +201,46 @@ def wait_after_submit(page: Page) -> None:
     page.locator("#notice").wait_for(state="visible", timeout=15000)
 
 
+def wait_after_action(page: Page, *, mode: str, selector: str = "") -> None:
+    if mode == "none":
+        return
+    if mode == "selector":
+        if not selector:
+            raise ValueError("wait selector is empty in config")
+        page.wait_for_load_state("networkidle")
+        locator_for(page, selector).first.wait_for(state="visible", timeout=15000)
+        return
+    if mode == "networkidle":
+        page.wait_for_load_state("networkidle")
+        return
+    wait_after_submit(page)
+
+
 def is_part_completed(page: Page, part: str) -> bool:
     row = page.locator(f"a[href*='part={part}']").first.locator("xpath=ancestor::tr[1]")
     if row.count() == 0:
         return False
     return row.locator("img[alt='Accept']").count() > 0
+
+
+def check_success_by_rule(page: Page, *, mode: str, selector: str = "", part: str = "") -> bool:
+    if mode == "none":
+        return True
+    if mode == "selector":
+        if not selector:
+            raise ValueError("success selector is empty in config")
+        locator = locator_for(page, selector).first
+        locator.wait_for(state="visible", timeout=15000)
+        return locator.count() > 0
+    if mode == "text":
+        if not selector:
+            raise ValueError("success text is empty in config")
+        locator = page.get_by_text(selector).first
+        locator.wait_for(state="visible", timeout=15000)
+        return locator.count() > 0
+    if not part:
+        return True
+    return is_part_completed(page, part)
 
 
 def assert_previous_parts_done(page: Page, parts: list[str], current_index: int) -> None:

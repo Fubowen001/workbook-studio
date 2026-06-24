@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import re
 from dataclasses import replace
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -18,7 +19,15 @@ from .bizwar_config import (
     save_import_config,
     save_session,
 )
-from .config_model import FieldMapping, PageConfig, ProjectConfig, WorkbookProfile, project_from_legacy
+from .config_model import (
+    FieldMapping,
+    PageConfig,
+    ProfileStatus,
+    ProjectConfig,
+    WorkbookFingerprint,
+    WorkbookProfile,
+    project_from_legacy,
+)
 
 PAGE_SHEET = "页面配置"
 IMPORT_SHEET = "录入配置"
@@ -27,10 +36,10 @@ EXPORT_SHEET = "导出配置"
 
 def load_project(session_path: str = "config/session.yaml") -> ProjectConfig:
     session = load_session(session_path)
-    if session.excel_path and profile_path_for_excel(session.excel_path).exists():
-        with open(profile_path_for_excel(session.excel_path), "r", encoding="utf-8") as f:
-            raw = yaml.safe_load(f) or {}
-        return _project_from_profile(raw, session, session.excel_path)
+    if session.excel_path:
+        profile = load_workbook_profile(profile_path_for_excel(session.excel_path), session, session.excel_path)
+        if profile:
+            return profile.to_project(session)
     import_pages = load_import_config(session.import_config_path, input_sheet=session.input_sheet)
     export_pages = load_export_config(session.export_config_path, output_sheet=session.output_sheet)
     return project_from_legacy(session, import_pages, export_pages)
@@ -38,8 +47,9 @@ def load_project(session_path: str = "config/session.yaml") -> ProjectConfig:
 
 def save_project(project: ProjectConfig) -> None:
     save_session(project.session)
-    save_import_config(project.session.import_config_path, project.to_import_pages())
-    save_export_config(project.session.export_config_path, project.to_export_pages())
+    export_legacy_project_configs(project)
+    if project.session.excel_path:
+        save_workbook_profile(workbook_profile_from_project(project), profile_path_for_excel(project.session.excel_path))
 
 
 def profile_path_for_excel(excel_path: str, profiles_dir: str = "config/excel_profiles") -> Path:
@@ -51,15 +61,25 @@ def profile_path_for_excel(excel_path: str, profiles_dir: str = "config/excel_pr
 
 def load_project_for_excel(excel_path: str, base_project: ProjectConfig | None = None) -> ProjectConfig:
     base = base_project or load_project()
-    profile_path = profile_path_for_excel(excel_path)
-    if not profile_path.exists():
-        project = _new_project_from_excel_or_empty(excel_path, base)
-        save_project_profile(project)
-        return project
+    profile = load_workbook_profile_for_excel(excel_path, base_project=base)
+    return profile.to_project(base.session)
 
-    with open(profile_path, "r", encoding="utf-8") as f:
-        raw = yaml.safe_load(f) or {}
-    return _project_from_profile(raw, base.session, excel_path)
+
+def load_workbook_profile_for_excel(
+    excel_path: str,
+    base_project: ProjectConfig | None = None,
+    profiles_dir: str = "config/excel_profiles",
+) -> WorkbookProfile:
+    base = base_project or load_project()
+    profile_path = profile_path_for_excel(excel_path, profiles_dir=profiles_dir)
+    profile = load_workbook_profile(profile_path, base.session, excel_path)
+    if profile:
+        return profile
+
+    project = _new_project_from_excel_or_empty(excel_path, base)
+    profile = workbook_profile_from_project(project)
+    save_workbook_profile(profile, profile_path)
+    return profile
 
 
 def _new_project_from_excel_or_empty(excel_path: str, base: ProjectConfig) -> ProjectConfig:
@@ -89,10 +109,74 @@ def save_project_profile(project: ProjectConfig) -> Path | None:
         return None
 
     profile_path = profile_path_for_excel(project.session.excel_path)
-    profile_path.parent.mkdir(parents=True, exist_ok=True)
-    with open(profile_path, "w", encoding="utf-8") as f:
-        yaml.dump(_project_to_profile(project), f, allow_unicode=True, sort_keys=False)
-    return profile_path
+    saved_path = save_workbook_profile(workbook_profile_from_project(project), profile_path)
+    export_legacy_project_configs(project)
+    return saved_path
+
+
+def export_legacy_project_configs(project: ProjectConfig) -> None:
+    """Write import/export YAML files for CLI and runner compatibility."""
+    save_import_config(project.session.import_config_path, project.to_import_pages())
+    save_export_config(project.session.export_config_path, project.to_export_pages())
+
+
+def load_workbook_profile(
+    profile_path: str | Path,
+    base_session: SessionConfig,
+    excel_path: str = "",
+) -> WorkbookProfile | None:
+    """Load a workbook profile YAML file, returning None when it does not exist."""
+    path = Path(profile_path)
+    if not path.exists():
+        return None
+
+    with open(path, "r", encoding="utf-8") as f:
+        raw = yaml.safe_load(f) or {}
+    return WorkbookProfile.from_dict(raw, base_session, excel_path)
+
+
+def save_workbook_profile(profile: WorkbookProfile, profile_path: str | Path) -> Path:
+    """Save a workbook profile YAML file and return the resolved output path."""
+    path = Path(profile_path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        yaml.dump(profile.to_dict(), f, allow_unicode=True, sort_keys=False)
+    return path
+
+
+def workbook_profile_from_project(project: ProjectConfig) -> WorkbookProfile:
+    profile = WorkbookProfile.from_project(project)
+    profile.workbook = fingerprint_workbook(project.session.excel_path)
+    profile.status = profile_status_from_project(project)
+    return profile
+
+
+def profile_status_from_project(project: ProjectConfig) -> ProfileStatus:
+    errors = project.validate()
+    return ProfileStatus(
+        state="invalid" if errors else "ready",
+        validation_errors=errors,
+        updated_at=datetime.now(timezone.utc).isoformat(),
+    )
+
+
+def fingerprint_workbook(excel_path: str) -> WorkbookFingerprint | None:
+    path = Path(excel_path)
+    if not path.is_file():
+        return None
+
+    stat = path.stat()
+    digest = hashlib.sha1()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return WorkbookFingerprint(
+        path=str(path),
+        name=path.name,
+        size_bytes=stat.st_size,
+        modified_ns=stat.st_mtime_ns,
+        sha1=digest.hexdigest(),
+    )
 
 
 def load_project_from_excel(
@@ -125,9 +209,16 @@ def export_config_template(project: ProjectConfig, out_path: str) -> None:
                 "order",
                 "enabled",
                 "name",
+                "page_key",
                 "part",
                 "url",
                 "submit",
+                "submit_mode",
+                "submit_selector",
+                "wait_mode",
+                "wait_selector",
+                "success_mode",
+                "success_selector",
                 "confirm_only",
                 "skip_precheck",
             ],
@@ -136,9 +227,16 @@ def export_config_template(project: ProjectConfig, out_path: str) -> None:
                     p.order,
                     p.enabled,
                     p.name,
+                    p.page_key,
                     p.part,
                     p.url,
                     p.submit,
+                    p.submit_mode,
+                    p.submit_selector,
+                    p.wait_mode,
+                    p.wait_selector,
+                    p.success_mode,
+                    p.success_selector,
                     p.confirm_only,
                     p.skip_precheck,
                 ]
@@ -153,14 +251,6 @@ def export_config_template(project: ProjectConfig, out_path: str) -> None:
     wb.save(out_path)
 
 
-def _project_to_profile(project: ProjectConfig) -> dict[str, Any]:
-    return WorkbookProfile.from_project(project).to_dict()
-
-
-def _project_from_profile(raw: dict[str, Any], base_session: SessionConfig, excel_path: str) -> ProjectConfig:
-    return WorkbookProfile.from_dict(raw, base_session, excel_path).to_project(base_session)
-
-
 def _read_pages(wb) -> list[PageConfig]:
     if PAGE_SHEET not in wb.sheetnames:
         return []
@@ -171,12 +261,22 @@ def _read_pages(wb) -> list[PageConfig]:
         name = _str(row.get("name") or row.get("页面名称"))
         if not name:
             continue
+        url = _str(row.get("url"))
+        default_wait_mode = "networkidle" if url else "bizwar_notice"
+        default_success_mode = "none" if url else "bizwar_part"
         pages.append(
             PageConfig(
                 name=name,
+                page_key=_str(row.get("page_key") or row.get("页面ID") or row.get("页面标识")),
                 part=_str(row.get("part")),
-                url=_str(row.get("url")),
+                url=url,
                 submit=_str(row.get("submit") or row.get("提交按钮")),
+                submit_mode=_str(row.get("submit_mode") or row.get("提交模式") or "text"),
+                submit_selector=_str(row.get("submit_selector") or row.get("提交选择器")),
+                wait_mode=_str(row.get("wait_mode") or row.get("等待模式") or default_wait_mode),
+                wait_selector=_str(row.get("wait_selector") or row.get("等待选择器")),
+                success_mode=_str(row.get("success_mode") or row.get("成功校验模式") or default_success_mode),
+                success_selector=_str(row.get("success_selector") or row.get("成功校验选择器")),
                 confirm_only=_bool(row.get("confirm_only") or row.get("确认页")),
                 enabled=_bool(row.get("enabled") if row.get("enabled") is not None else True),
                 order=_int(row.get("order"), idx),

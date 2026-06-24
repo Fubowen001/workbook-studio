@@ -12,15 +12,15 @@ from .bizwar_web import (
     UserAction,
     assert_previous_parts_done,
     attach_dialog_handler,
-    click_submit_by_text,
+    check_success_by_rule,
+    click_submit_by_rule,
     ensure_logged_in,
     fill_input,
     goto_and_wait,
-    is_part_completed,
     prompt_user_action,
     read_field_value,
     take_debug_artifacts,
-    wait_after_submit,
+    wait_after_action,
 )
 from playwright.sync_api import BrowserContext, Page
 
@@ -30,6 +30,22 @@ def page_url(ctx: BizwarContext, p: ImportPage | ExportPage) -> str:
     if configured_url:
         return configured_url
     return ctx.decision_url(p.part)
+
+
+def page_state_key(p: ImportPage | ExportPage) -> str:
+    return getattr(p, "page_key", "") or p.part or p.name
+
+
+def is_generic_page(p: ImportPage | ExportPage) -> bool:
+    if getattr(p, "url", ""):
+        return True
+    if getattr(p, "submit_mode", "text") != "text":
+        return True
+    if getattr(p, "wait_mode", "bizwar_notice") not in ("bizwar_notice", "networkidle", ""):
+        return True
+    if getattr(p, "success_mode", "bizwar_part") not in ("bizwar_part", ""):
+        return True
+    return False
 
 
 def run_import_page(
@@ -59,9 +75,23 @@ def run_import_page(
         log("  dry-run：未提交")
         return
 
-    click_submit_by_text(page, p.submit)
-    wait_after_submit(page)
-    if not is_part_completed(page, p.part):
+    click_submit_by_rule(
+        page,
+        mode=getattr(p, "submit_mode", "text"),
+        submit_text=p.submit,
+        selector=getattr(p, "submit_selector", ""),
+    )
+    wait_after_action(
+        page,
+        mode=getattr(p, "wait_mode", "bizwar_notice"),
+        selector=getattr(p, "wait_selector", ""),
+    )
+    if not check_success_by_rule(
+        page,
+        mode=getattr(p, "success_mode", "bizwar_part"),
+        selector=getattr(p, "success_selector", ""),
+        part=p.part,
+    ):
         raise RuntimeError(f"提交后未检测到完成状态：{p.name}")
 
 
@@ -104,14 +134,17 @@ def execute_task_loop(
     dialog_log: list[dict[str, Any]] = []
     attach_dialog_handler(page, dialog_log, auto_accept=True)
 
-    ensure_logged_in(
-        page,
-        ctx.base_url,
-        storage_state_path=session.storage_state,
-        ctx_browser=ctx_browser,
-    )
-
     active_pages = [p for p in pages if getattr(p, "enabled", True)]
+    generic_run = any(is_generic_page(p) for p in active_pages)
+    if generic_run:
+        _log("使用通用 URL 配置执行；如目标网站需要登录，请先在常驻 Chrome 中手动登录。")
+    else:
+        ensure_logged_in(
+            page,
+            ctx.base_url,
+            storage_state_path=session.storage_state,
+            ctx_browser=ctx_browser,
+        )
     all_parts = [p.part for p in active_pages if p.part]
     artifacts_dir = os.path.abspath(session.artifacts)
     state_path = session.import_state if state.mode == "import" else session.export_state
@@ -136,7 +169,7 @@ def execute_task_loop(
                 save_task_state(state_path, state)
                 return state
             if action == "skip":
-                state.skipped_parts.append(p.part)
+                state.skipped_parts.append(page_state_key(p))
                 idx += 1
                 continue
 
@@ -144,7 +177,12 @@ def execute_task_loop(
             try:
                 goto_and_wait(page, url)
                 page_skip_precheck = bool(getattr(p, "skip_precheck", False))
-                if state.mode == "import" and not skip_precheck and not page_skip_precheck:
+                if (
+                    state.mode == "import"
+                    and not generic_run
+                    and not skip_precheck
+                    and not page_skip_precheck
+                ):
                     assert_previous_parts_done(page, all_parts, idx)
 
                 if state.mode == "import":
@@ -158,8 +196,9 @@ def execute_task_loop(
                         raise RuntimeError("导出需要 Excel 路径")
                     run_export_page(page, p, book, _log)
 
-                if p.part not in state.completed_parts:
-                    state.completed_parts.append(p.part)
+                key = page_state_key(p)
+                if key not in state.completed_parts:
+                    state.completed_parts.append(key)
                 state.last_error = None
                 if book and state.mode == "export":
                     book.save(state.out_excel_path or None)
@@ -189,12 +228,13 @@ def execute_task_loop(
                 if action == "quit":
                     return state
                 if action == "skip":
-                    state.skipped_parts.append(p.part)
+                    state.skipped_parts.append(page_state_key(p))
                     idx += 1
                     break
                 if action == "done":
-                    if p.part not in state.completed_parts:
-                        state.completed_parts.append(p.part)
+                    key = page_state_key(p)
+                    if key not in state.completed_parts:
+                        state.completed_parts.append(key)
                     if book and state.mode == "export":
                         book.save(state.out_excel_path or None)
                     idx += 1

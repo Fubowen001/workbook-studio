@@ -3,11 +3,13 @@ from __future__ import annotations
 import argparse
 import os
 import sys
+from dataclasses import replace
 
 from src.bizwar_browser import PersistentBrowser
 from src.bizwar_config import load_export_config, load_import_config, load_session
 from src.bizwar_runner import execute_task_loop
 from src.bizwar_state import TaskState, load_task_state, save_task_state
+from src.config_store import load_workbook_profile, profile_path_for_excel
 from src.bizwar_web import (
     BizwarContext,
     attach_dialog_handler,
@@ -23,8 +25,12 @@ def _log(msg: str) -> None:
     print(msg, flush=True)
 
 
-def _build_ctx(session) -> BizwarContext:
-    if not session.gameid or not session.teamid or not session.periodid:
+def _build_ctx(session, pages=None) -> BizwarContext:
+    needs_bizwar_ids = pages is None or any(
+        getattr(page, "part", "") and not getattr(page, "url", "")
+        for page in pages
+    )
+    if needs_bizwar_ids and (not session.gameid or not session.teamid or not session.periodid):
         _log("请在 config/session.yaml 中填写 gameid / teamid / periodid")
         sys.exit(2)
     return BizwarContext(
@@ -36,7 +42,7 @@ def _build_ctx(session) -> BizwarContext:
 
 
 def _cmd_login(args: argparse.Namespace, session) -> None:
-    ctx = _build_ctx(session)
+    ctx = _build_ctx(session, pages=[])
     browser_mgr = PersistentBrowser(session.chrome_profile) if args.persistent else None
 
     if browser_mgr:
@@ -80,6 +86,23 @@ def _cmd_status(args: argparse.Namespace, session) -> None:
             _log(f"  上次错误：{state.last_error}")
 
 
+def _load_task_pages(session, mode: str, excel: str):
+    profile = load_workbook_profile(profile_path_for_excel(excel), session, excel) if excel else None
+    if profile:
+        project = profile.to_project(session)
+        effective_session = replace(project.session, excel_path=excel)
+        pages = project.to_import_pages() if mode == "import" else project.to_export_pages()
+        _log(f"已加载 WorkbookProfile：{profile_path_for_excel(excel)}")
+        return effective_session, pages
+
+    pages = (
+        load_import_config(session.import_config_path, input_sheet=session.input_sheet)
+        if mode == "import"
+        else load_export_config(session.export_config_path, output_sheet=session.output_sheet)
+    )
+    return replace(session, excel_path=excel), pages
+
+
 def _run_task(
     session,
     mode: str,
@@ -94,11 +117,7 @@ def _run_task(
     close_browser: bool = False,
     persistent: bool = True,
 ) -> None:
-    pages = (
-        load_import_config(session.import_config_path, input_sheet=session.input_sheet)
-        if mode == "import"
-        else load_export_config(session.export_config_path, output_sheet=session.output_sheet)
-    )
+    session, pages = _load_task_pages(session, mode, excel)
     state_path = session.import_state if mode == "import" else session.export_state
     state = load_task_state(state_path) if resume else None
 
@@ -115,7 +134,7 @@ def _run_task(
         if start_index:
             state.current_index = start_index
 
-    ctx = _build_ctx(session)
+    ctx = _build_ctx(session, pages)
     skip = skip_precheck or dry_run
 
     def do_task(page, ctx_browser) -> TaskState:
@@ -191,7 +210,7 @@ def _cmd_export(args: argparse.Namespace, session, excel: str) -> None:
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="BizWar 自动录入 — 导入/导出分离")
+    ap = argparse.ArgumentParser(description="workbook-studio — Excel/Web 导入导出")
     ap.add_argument("--session", default="config/session.yaml", help="会话配置")
     sub = ap.add_subparsers(dest="command", required=True)
 

@@ -1,6 +1,6 @@
 # workbook-studio
 
-按顺序处理：**紧急借款 → 期初收付 → 筹资决策 → 发行优先股**
+Excel ↔ Web 自动录入/回填配置平台。用户导入任意业务 Excel 后，为这个工作簿配置目标页面、网页选择器、提交规则和等待规则，再按配置执行导入或导出。每个业务 Excel 会对应一个 `WorkbookProfile`，用于保存页面、字段绑定、工作簿指纹和配置状态。
 
 ## 推荐：PySide6 桌面配置器（浏览器常驻）
 
@@ -12,11 +12,11 @@ python run_gui.py
 
 界面功能：
 
-- **打开 Chrome**：直接启动本机 Chrome，浏览器**一直保持打开**（使用独立配置目录 `state/chrome_profile`，登录态会保留）
-- **项目设置**：Game ID、Excel 路径、默认 sheet、浏览器通道等全部在界面配置
+- **打开 Chrome**：直接启动本机 Chrome，浏览器**一直保持打开**（使用独立配置目录 `state/chrome_profile`，目标网站登录态会保留）
+- **项目设置**：站点地址、Excel 路径、默认 sheet、浏览器通道等全部在界面配置；BizWar 的 Game/Team/Period 仅在使用 `part` 兼容路由时需要
 - **Excel Sheet 配置**：读取业务 Excel，按 sheet 分页展示所有单元格，可直接在单元格上配置录入/导出
-- **页面管理**：每个页面可配置 `part` 或完整 URL、提交按钮、确认页、执行顺序
-- **录入项配置 / 导出项配置**：每个字段都能单独配置网页选择器、字段类型、Excel sheet、Excel cell、数据类型
+- **页面管理**：每个页面可配置完整 URL、页面 ID、提交模式、提交选择器、等待模式、成功校验；BizWar 兼容模式仍可使用 `part`
+- **录入项配置 / 导出项配置**：每个字段都能单独配置网页选择器、字段类型、Excel sheet、Excel cell、数据类型；内部统一保存为 `bindings`
 - **配置导入**：可从 Excel 的配置 sheet 导入页面/字段配置，也可导出配置模板
 - **任务运行**：导入、导出分开执行；出错后点「重试 / 手动完成 / 跳过」继续
 
@@ -45,7 +45,7 @@ python run.py status
 ## 1. 安装依赖
 
 ```powershell
-cd bizwar-Enterprise-competition
+cd workbook-studio
 python -m pip install -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
 python -m playwright install chromium
 ```
@@ -64,10 +64,20 @@ python -m pip install -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/s
 
 | 文件 | 用途 |
 |------|------|
-| `config/session.yaml` | 游戏 ID、站点、Excel 表名、浏览器、路径 |
-| `config/excel_profiles/*.yaml` | 每个 Excel 对应的独立配置 |
-| `config/import.yaml` | 旧版/命令行兼容配置 |
-| `config/export.yaml` | 旧版/命令行兼容配置 |
+| `config/session.yaml` | 站点地址、Excel 表名、浏览器、路径；BizWar 兼容参数可选 |
+| `config/excel_profiles/*.yaml` | 每个 Excel 对应的 `WorkbookProfile` |
+| `config/import.yaml` | 旧版 Runner/CLI 兼容配置，保存 profile 时会同步导出 |
+| `config/export.yaml` | 旧版 Runner/CLI 兼容配置，保存 profile 时会同步导出 |
+
+`WorkbookProfile` 是当前配置真源，包含：
+
+- `session`：当前业务环境、Excel sheet、浏览器通道。
+- `pages`：页面配置，包括 URL、提交/等待/成功校验规则。
+- `bindings`：统一的导入/导出字段绑定。
+- `workbook`：Excel 文件名、大小、修改时间和 SHA1 指纹。
+- `status`：配置校验状态、错误列表和更新时间。
+
+命令行执行 `import` / `export` 时会优先读取对应 Excel 的 `WorkbookProfile`；没有 profile 时才回退到旧版 `config/import.yaml` / `config/export.yaml`。
 
 选择一个新的 Excel 时，程序不会带入任何固定页面。你可以：
 
@@ -80,7 +90,7 @@ python -m pip install -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/s
 Copy-Item config/session.example.yaml config/session.yaml
 ```
 
-然后修改 `config/session.yaml`，填入你的 `gameid` / `teamid` / `periodid`：
+然后修改 `config/session.yaml`。通用网站通常只需要 `site.base_url`、Excel 路径和 sheet 名；如果使用 BizWar `part` 兼容路由，再填写 `gameid` / `teamid` / `periodid`：
 
 ```yaml
 game:
@@ -99,7 +109,7 @@ fields:
     cast: float
 ```
 
-如果页面不是标准 BizWar `part` 链接，可以在页面配置里填写完整 `url`，运行时会优先使用完整 URL。
+通用网站建议在页面配置里填写完整 `url`。运行时会优先使用完整 URL，并按页面的 `submit_mode`、`wait_mode`、`success_mode` 执行。需要登录的网站，请先点击「打开 Chrome」并在浏览器中手动登录，后续会复用同一个 Chrome 配置目录。
 
 ## 2.1 Excel 配置模板
 
@@ -113,9 +123,21 @@ Excel 配置模板包含三张 sheet：
 
 | Sheet | 用途 |
 |------|------|
-| `页面配置` | 页面名称、part、完整 URL、提交按钮、确认页、顺序、启用 |
+| `页面配置` | 页面名称、页面 ID、part、完整 URL、提交按钮、提交模式、提交选择器、等待模式、等待选择器、成功校验、顺序、启用 |
 | `录入配置` | 页面名称、网页选择器、字段类型、Excel sheet、Excel cell、cast、默认值、必填 |
 | `导出配置` | 页面名称、网页选择器、字段类型、Excel sheet、Excel cell、cast、默认值、必填 |
+
+页面执行规则：
+
+| 字段 | 推荐值 | 含义 |
+|------|--------|------|
+| `page_key` | `login` / `order_form` | 任务进度里的稳定页面标识；不填则使用 `part` 或页面名称 |
+| `submit_mode` | `selector` / `text` / `none` | 用 CSS/XPath 选择器点击、按按钮文字点击，或不提交 |
+| `submit_selector` | `#save` / `//button[...]` | `submit_mode=selector` 时使用 |
+| `wait_mode` | `networkidle` / `selector` / `none` / `bizwar_notice` | 提交后的等待方式 |
+| `wait_selector` | `.success` | `wait_mode=selector` 时等待该元素出现 |
+| `success_mode` | `none` / `selector` / `text` / `bizwar_part` | 成功校验方式 |
+| `success_selector` | `.success` / `保存成功` | `success_mode=selector/text` 时使用 |
 
 已生成示例模板：`dataSources/bizwar_config_template.xlsx`。
 
@@ -214,7 +236,7 @@ python run.py status
 
 ## 8. 修改字段映射
 
-编辑 `config/import.yaml`（写入网页）或 `config/export.yaml`（从网页读取）。
+推荐在 GUI 里直接修改字段绑定，或通过 Excel 配置模板导入。保存后会更新对应 Excel 的 `WorkbookProfile`，并同步导出旧版 `config/import.yaml` / `config/export.yaml` 供 Runner/CLI 兼容使用。
 
 扫描 HTML 模板中的字段 ID：
 

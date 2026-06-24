@@ -123,7 +123,23 @@ class EditableTable(QWidget):
 
 
 class PageTable(EditableTable):
-    headers = ["启用", "顺序", "页面名称", "part", "完整 URL", "提交按钮", "确认页", "跳过前序校验"]
+    headers = [
+        "启用",
+        "顺序",
+        "页面名称",
+        "页面ID",
+        "part",
+        "完整 URL",
+        "提交按钮",
+        "提交模式",
+        "提交选择器",
+        "等待模式",
+        "等待选择器",
+        "成功模式",
+        "成功选择器/文本",
+        "确认页",
+        "跳过前序校验",
+    ]
 
     def load_pages(self, pages: list[PageConfig]) -> None:
         self.table.setRowCount(0)
@@ -131,7 +147,16 @@ class PageTable(EditableTable):
             self.add_page(page)
 
     def add_empty_row(self) -> None:
-        self.add_page(PageConfig(name="新页面", order=self.table.rowCount()))
+        self.add_page(
+            PageConfig(
+                name="新页面",
+                order=self.table.rowCount(),
+                submit_mode="selector",
+                wait_mode="networkidle",
+                success_mode="none",
+                skip_precheck=True,
+            )
+        )
 
     def add_page(self, page: PageConfig) -> None:
         row = self.table.rowCount()
@@ -139,11 +164,18 @@ class PageTable(EditableTable):
         self._set_check(row, 0, page.enabled)
         self._set_item(row, 1, page.order)
         self._set_item(row, 2, page.name)
-        self._set_item(row, 3, page.part)
-        self._set_item(row, 4, page.url)
-        self._set_item(row, 5, page.submit)
-        self._set_check(row, 6, page.confirm_only)
-        self._set_check(row, 7, page.skip_precheck)
+        self._set_item(row, 3, page.page_key)
+        self._set_item(row, 4, page.part)
+        self._set_item(row, 5, page.url)
+        self._set_item(row, 6, page.submit)
+        self._set_combo(row, 7, ["text", "selector", "none"], page.submit_mode)
+        self._set_item(row, 8, page.submit_selector)
+        self._set_combo(row, 9, ["bizwar_notice", "networkidle", "selector", "none"], page.wait_mode)
+        self._set_item(row, 10, page.wait_selector)
+        self._set_combo(row, 11, ["bizwar_part", "selector", "text", "none"], page.success_mode)
+        self._set_item(row, 12, page.success_selector)
+        self._set_check(row, 13, page.confirm_only)
+        self._set_check(row, 14, page.skip_precheck)
 
     def pages(self) -> list[PageConfig]:
         pages: list[PageConfig] = []
@@ -156,11 +188,18 @@ class PageTable(EditableTable):
                     enabled=bool(self._widget_value(row, 0)),
                     order=_int(self._text(row, 1), row),
                     name=name,
-                    part=self._text(row, 3),
-                    url=self._text(row, 4),
-                    submit=self._text(row, 5),
-                    confirm_only=bool(self._widget_value(row, 6)),
-                    skip_precheck=bool(self._widget_value(row, 7)),
+                    page_key=self._text(row, 3),
+                    part=self._text(row, 4),
+                    url=self._text(row, 5),
+                    submit=self._text(row, 6),
+                    submit_mode=str(self._widget_value(row, 7) or "text"),
+                    submit_selector=self._text(row, 8),
+                    wait_mode=str(self._widget_value(row, 9) or "bizwar_notice"),
+                    wait_selector=self._text(row, 10),
+                    success_mode=str(self._widget_value(row, 11) or "bizwar_part"),
+                    success_selector=self._text(row, 12),
+                    confirm_only=bool(self._widget_value(row, 13)),
+                    skip_precheck=bool(self._widget_value(row, 14)),
                 )
             )
         return sorted(pages, key=lambda item: item.order)

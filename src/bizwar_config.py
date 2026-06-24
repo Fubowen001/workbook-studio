@@ -52,6 +52,13 @@ class ImportPage:
     enabled: bool = True
     order: int = 0
     skip_precheck: bool = False
+    page_key: str = ""
+    submit_mode: str = "text"
+    submit_selector: str = ""
+    wait_mode: str = "bizwar_notice"
+    wait_selector: str = ""
+    success_mode: str = "bizwar_part"
+    success_selector: str = ""
 
 
 @dataclass(frozen=True)
@@ -73,6 +80,9 @@ class ExportPage:
     url: str = ""
     enabled: bool = True
     order: int = 0
+    page_key: str = ""
+    wait_mode: str = "networkidle"
+    wait_selector: str = ""
 
 
 def _load_yaml(path: str) -> dict[str, Any]:
@@ -138,7 +148,7 @@ def load_import_config(
         pages.append(
             ImportPage(
                 name=str(p["name"]),
-                part=str(p["part"]),
+                part=str(p.get("part") or ""),
                 submit=str(p.get("submit") or ""),
                 fields=fields,
                 confirm_only=bool(p.get("confirm_only", False)),
@@ -146,6 +156,13 @@ def load_import_config(
                 enabled=bool(p.get("enabled", True)),
                 order=int(p.get("order", len(pages))),
                 skip_precheck=bool(p.get("skip_precheck", False)),
+                page_key=str(p.get("page_key") or ""),
+                submit_mode=str(p.get("submit_mode") or "text"),
+                submit_selector=str(p.get("submit_selector") or ""),
+                wait_mode=str(p.get("wait_mode") or "bizwar_notice"),
+                wait_selector=str(p.get("wait_selector") or ""),
+                success_mode=str(p.get("success_mode") or "bizwar_part"),
+                success_selector=str(p.get("success_selector") or ""),
             )
         )
     return sorted(pages, key=lambda page: page.order)
@@ -177,11 +194,14 @@ def load_export_config(
         pages.append(
             ExportPage(
                 name=str(p["name"]),
-                part=str(p["part"]),
+                part=str(p.get("part") or ""),
                 fields=fields,
                 url=str(p.get("url") or ""),
                 enabled=bool(p.get("enabled", True)),
                 order=int(p.get("order", len(pages))),
+                page_key=str(p.get("page_key") or ""),
+                wait_mode=str(p.get("wait_mode") or "networkidle"),
+                wait_selector=str(p.get("wait_selector") or ""),
             )
         )
     return sorted(pages, key=lambda page: page.order)
@@ -229,6 +249,13 @@ def save_import_config(path: str, pages: list[ImportPage]) -> None:
                 "enabled": p.enabled,
                 "order": p.order,
                 "skip_precheck": p.skip_precheck,
+                "page_key": p.page_key,
+                "submit_mode": p.submit_mode,
+                "submit_selector": p.submit_selector,
+                "wait_mode": p.wait_mode,
+                "wait_selector": p.wait_selector,
+                "success_mode": p.success_mode,
+                "success_selector": p.success_selector,
                 **({"confirm_only": True} if p.confirm_only else {}),
                 "fields": [
                     {
@@ -259,6 +286,9 @@ def save_export_config(path: str, pages: list[ExportPage]) -> None:
                 "url": p.url,
                 "enabled": p.enabled,
                 "order": p.order,
+                "page_key": p.page_key,
+                "wait_mode": p.wait_mode,
+                "wait_selector": p.wait_selector,
                 "fields": [
                     {
                         "web": f.web,
