@@ -1,63 +1,41 @@
-# 导出配置 — 网页 → Excel（按页面顺序执行，不提交表单）
-# excel 列填写单元格地址，sheet 取自 session.yaml 的 excel.output_sheet
-
 pages:
-  - name: "紧急借款"
-    part: "urgent"
-    fields:
-      - web: "#decision_urgent_debt"
-        excel: "B2"
-        cast: float
-        type: input
-      - web: "#urgent_interest"
-        excel: "C2"
-        cast: float
-        type: text
-
-  - name: "期初收付"
-    part: "last_pay"
-    fields:
-      - web: "#decision_last_pay"
-        excel: "B5"
-        cast: float
-        type: input
-      - web: "//td[contains(normalize-space(),'支付后现金')]/following-sibling::td[1]"
-        excel: "C5"
-        cast: float
-        type: xpath_text
-
-  - name: "筹资决策"
-    part: "financing"
-    fields:
-      - web: "#decision_mortgage_loan"
-        excel: "B3"
-        cast: float
-        type: input
-      - web: "#decision_short_loan"
-        excel: "C3"
-        cast: float
-        type: input
-      - web: "#decision_temp_debt"
-        excel: "D3"
-        cast: float
-        type: input
-      - web: "#after_cash"
-        excel: "E3"
-        cast: float
-        type: text
-
-  - name: "发行优先股"
-    part: "preferred"
-    fields:
-      - web: "#decision_preferred_share_rate"
-        excel: "B4"
-        cast: float
-        type: input
-      - web: "#decision_preferred_share"
-        excel: "C4"
-        cast: float
-        type: input
-      - web: "#after_cash"
-        excel: "D4"
-        cast: float
-        type: text
+- name: 公共报表
+  part: ''
+  url: ''
+  url_template: https://www.bizwar.cn/games/public_report?gameid={gameid}&teamid={teamid}
+  enabled: true
+  order: 0
+  page_key: public_report
+  wait_mode: bizwar_notice
+  wait_selector: ''
+  fields: []
+- name: 期初收付
+  part: last_pay
+  url: ''
+  url_template: https://www.bizwar.cn/games/decision?gameid={gameid}&mode=old&part=last_pay&periodid={periodid}&teamid={teamid}&type=raw
+  enabled: true
+  order: 1
+  page_key: last_pay
+  wait_mode: networkidle
+  wait_selector: ''
+  fields: []
+- name: 内部报表
+  part: ''
+  url: ''
+  url_template: https://www.bizwar.cn/games/private_report?gameid={gameid}&teamid={teamid}
+  enabled: true
+  order: 2
+  page_key: private_report
+  wait_mode: bizwar_notice
+  wait_selector: ''
+  fields: []
+- name: 参数列表
+  part: ''
+  url: ''
+  url_template: https://www.bizwar.cn/games/parameters?gameid={gameid}&teamid={teamid}
+  enabled: true
+  order: 3
+  page_key: parameters
+  wait_mode: bizwar_notice
+  wait_selector: ''
+  fields: []

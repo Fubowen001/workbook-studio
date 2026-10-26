@@ -1,44 +1,712 @@
-# 导入配置 — Excel → 网页（按页面顺序执行）
-# excel 列填写单元格地址（如 B2），sheet 取自 session.yaml 的 excel.input_sheet
-
 pages:
-  - name: "紧急借款"
-    part: "urgent"
-    submit: "提交紧急借款"
-    fields:
-      - web: "#decision_urgent_debt"
-        excel: "B2"
-        cast: float
-
-  - name: "期初收付"
-    part: "last_pay"
-    submit: "提交期初收付"
-    confirm_only: true          # 确认页，无需填写，直接提交
-
-  - name: "筹资决策"
-    part: "financing"
-    submit: "提交筹资决策"
-    fields:
-      - web: "#decision_mortgage_loan"
-        excel: "B3"
-        cast: float
-      - web: "#decision_short_loan"
-        excel: "C3"
-        cast: float
-      - web: "#decision_temp_debt_rate"
-        excel: "D3"
-        cast: float
-      - web: "#decision_temp_debt"
-        excel: "E3"
-        cast: float
-
-  - name: "发行优先股"
-    part: "preferred"
-    submit: "提交发行优先股"
-    fields:
-      - web: "#decision_preferred_share_rate"
-        excel: "B4"
-        cast: float
-      - web: "#decision_preferred_share"
-        excel: "C4"
-        cast: float
+- name: 紧急借款
+  part: urgent
+  submit: 紧急借款-申请额度
+  url: ''
+  url_template: https://www.bizwar.cn/games/decision?gameid={gameid}&mode=old&part=urgent&periodid={periodid}&teamid={teamid}&type=raw
+  enabled: true
+  order: 0
+  skip_precheck: true
+  page_key: urgent
+  submit_mode: selector
+  submit_selector: input[name="commit"]
+  wait_mode: networkidle
+  wait_selector: ''
+  success_mode: none
+  success_selector: ''
+  fields:
+  - web: '#decision_urgent_debt'
+    sheet: 财务预算表
+    excel: E2
+  flow:
+  - step_type: fill
+    order: 0
+    enabled: true
+    label: 紧急借款
+    web: '#decision_urgent_debt'
+    sheet: 财务预算表
+    excel: E2
+  - step_type: click
+    order: 1
+    enabled: true
+    label: 紧急借款-申请额度
+    selector: input[name="commit"]
+- name: 期初收付
+  part: last_pay
+  submit: 紧急借款-申请额度
+  url: ''
+  url_template: https://www.bizwar.cn/games/decision?gameid={gameid}&mode=old&part=last_pay&periodid={periodid}&teamid={teamid}&type=raw
+  enabled: true
+  order: 1
+  skip_precheck: false
+  page_key: last_pay
+  submit_mode: selector
+  submit_selector: input[name="commit"]
+  wait_mode: networkidle
+  wait_selector: ''
+  success_mode: none
+  success_selector: ''
+  confirm_only: true
+  fields: []
+  flow:
+  - step_type: click
+    order: 0
+    enabled: true
+    label: 紧急借款-申请额度
+    selector: input[name="commit"]
+- name: 筹资决策
+  part: financing
+  submit: 提交筹资决策
+  url: ''
+  url_template: https://www.bizwar.cn/games/decision?gameid={gameid}&mode=old&part=financing&periodid={periodid}&teamid={teamid}&type=raw
+  enabled: true
+  order: 2
+  skip_precheck: true
+  page_key: financing
+  submit_mode: selector
+  submit_selector: input[name="commit"]
+  wait_mode: networkidle
+  wait_selector: ''
+  success_mode: none
+  success_selector: ''
+  fields:
+  - web: '#decision_mortgage_loan'
+    sheet: 财务预算表
+    excel: E4
+  - web: '#decision_short_loan'
+    sheet: 财务预算表
+    excel: E5
+  - web: '#decision_temp_debt_rate'
+    sheet: 财务预算表
+    excel: D6
+  - web: '#decision_temp_debt'
+    sheet: 财务预算表
+    excel: E6
+  flow:
+  - step_type: fill
+    order: 0
+    enabled: true
+    label: 长期抵押贷款
+    web: '#decision_mortgage_loan'
+    sheet: 财务预算表
+    excel: E4
+  - step_type: fill
+    order: 1
+    enabled: true
+    label: 短期抵押贷款
+    web: '#decision_short_loan'
+    sheet: 财务预算表
+    excel: E5
+  - step_type: fill
+    order: 2
+    enabled: true
+    label: 临时借款-申请利率
+    web: '#decision_temp_debt_rate'
+    sheet: 财务预算表
+    excel: D6
+  - step_type: fill
+    order: 3
+    enabled: true
+    label: 临时借款-申请额度
+    web: '#decision_temp_debt'
+    sheet: 财务预算表
+    excel: E6
+  - step_type: click
+    order: 4
+    enabled: true
+    label: 提交筹资决策
+    selector: input[name="commit"]
+- name: 发行优先股
+  part: preferred
+  submit: 提交发行优先股
+  url: ''
+  url_template: https://www.bizwar.cn/games/decision?gameid={gameid}&mode=old&part=preferred&periodid={periodid}&teamid={teamid}&type=raw
+  enabled: true
+  order: 3
+  skip_precheck: true
+  page_key: preferred
+  submit_mode: selector
+  submit_selector: input[name="commit"]
+  wait_mode: networkidle
+  wait_selector: ''
+  success_mode: none
+  success_selector: ''
+  fields:
+  - web: '#decision_preferred_share_rate'
+    sheet: 财务预算表
+    excel: D7
+  - web: '#decision_preferred_share'
+    sheet: 财务预算表
+    excel: E7
+  flow:
+  - step_type: fill
+    order: 0
+    enabled: true
+    label: 股息率
+    web: '#decision_preferred_share_rate'
+    sheet: 财务预算表
+    excel: D7
+  - step_type: fill
+    order: 1
+    enabled: true
+    label: 申请额度
+    web: '#decision_preferred_share'
+    sheet: 财务预算表
+    excel: E7
+  - step_type: click
+    order: 2
+    enabled: true
+    label: 提交发行优先股
+    selector: input[name="commit"]
+- name: 投资决策
+  part: investing
+  submit: 长期投资
+  url: ''
+  url_template: https://www.bizwar.cn/games/decision?gameid={gameid}&mode=old&part=investing&periodid={periodid}&teamid={teamid}&type=raw
+  enabled: true
+  order: 4
+  skip_precheck: true
+  page_key: investing
+  submit_mode: selector
+  submit_selector: input[name="commit"]
+  wait_mode: networkidle
+  wait_selector: ''
+  success_mode: none
+  success_selector: ''
+  fields:
+  - web: '#decision_short_invest'
+    sheet: 财务预算表
+    excel: E9
+  - web: '#decision_long_invest'
+    sheet: 财务预算表
+    excel: E10
+  flow:
+  - step_type: fill
+    order: 0
+    enabled: true
+    label: 短期投资
+    web: '#decision_short_invest'
+    sheet: 财务预算表
+    excel: E9
+  - step_type: fill
+    order: 1
+    enabled: true
+    label: 长期投资
+    web: '#decision_long_invest'
+    sheet: 财务预算表
+    excel: E10
+  - step_type: click
+    order: 2
+    enabled: true
+    label: 长期投资
+    selector: input[name="commit"]
+- name: 厂房管理
+  part: fact_manage
+  submit: 厂房管理-决策
+  url: ''
+  url_template: https://www.bizwar.cn/games/decision?gameid={gameid}&mode=old&part=fact_manage&periodid={periodid}&teamid={teamid}&type=raw
+  enabled: true
+  order: 5
+  skip_precheck: true
+  page_key: fact_manage
+  submit_mode: selector
+  submit_selector: input[name="commit"]
+  wait_mode: networkidle
+  wait_selector: ''
+  success_mode: none
+  success_selector: ''
+  fields: []
+  flow:
+  - step_type: table
+    order: 0
+    enabled: true
+    label: 厂房管理-决策
+    table_selector: form:nth-of-type(1) > table:nth-of-type(1) > tbody:nth-of-type(1)
+      > tr:nth-of-type(1) > td:nth-of-type(2) > table:nth-of-type(1)
+    sheet: 运营
+    start_cell: F87
+  - step_type: click
+    order: 1
+    enabled: true
+    label: 厂房管理-决策
+    selector: input[name="commit"]
+- name: 生产线管理
+  part: mach_manage
+  submit: 生产线管理-决策
+  url: ''
+  url_template: https://www.bizwar.cn/games/decision?gameid={gameid}&mode=old&part=mach_manage&periodid={periodid}&teamid={teamid}&type=raw
+  enabled: true
+  order: 6
+  skip_precheck: true
+  page_key: mach_manage
+  submit_mode: selector
+  submit_selector: input[name="commit"]
+  wait_mode: networkidle
+  wait_selector: ''
+  success_mode: none
+  success_selector: ''
+  fields: []
+  flow:
+  - step_type: table
+    order: 0
+    enabled: true
+    label: 生产线管理-决策
+    table_selector: form:nth-of-type(1) > table:nth-of-type(1) > tbody:nth-of-type(1)
+      > tr:nth-of-type(1) > td:nth-of-type(2) > table:nth-of-type(1)
+    sheet: 运营
+    start_cell: G97
+  - step_type: click
+    order: 1
+    enabled: true
+    label: 生产线管理-决策
+    selector: input[name="commit"]
+- name: 经销商管理
+  part: agent_manage
+  submit: 经销商-开发撤销
+  url: ''
+  url_template: https://www.bizwar.cn/games/decision?gameid={gameid}&mode=old&part=agent_manage&periodid={periodid}&teamid={teamid}&type=raw
+  enabled: true
+  order: 7
+  skip_precheck: true
+  page_key: agent_manage
+  submit_mode: selector
+  submit_selector: input[name="commit"]
+  wait_mode: networkidle
+  wait_selector: ''
+  success_mode: none
+  success_selector: ''
+  fields: []
+  flow:
+  - step_type: table
+    order: 0
+    enabled: true
+    label: 经销商-开发撤销
+    table_selector: form:nth-of-type(1) > table:nth-of-type(1) > tbody:nth-of-type(1)
+      > tr:nth-of-type(1) > td:nth-of-type(2) > table:nth-of-type(1)
+    sheet: 运营
+    start_cell: D126
+  - step_type: click
+    order: 1
+    enabled: true
+    label: 经销商-开发撤销
+    selector: input[name="commit"]
+- name: 产品研发
+  part: r_and_d
+  submit: 研发决策
+  url: ''
+  url_template: https://www.bizwar.cn/games/decision?gameid={gameid}&mode=old&part=r_and_d&periodid={periodid}&teamid={teamid}&type=raw
+  enabled: true
+  order: 8
+  skip_precheck: true
+  page_key: r_and_d
+  submit_mode: selector
+  submit_selector: input[name="commit"]
+  wait_mode: networkidle
+  wait_selector: ''
+  success_mode: none
+  success_selector: ''
+  fields: []
+  flow:
+  - step_type: table
+    order: 0
+    enabled: true
+    label: 研发决策
+    table_selector: form:nth-of-type(1) > table:nth-of-type(1) > tbody:nth-of-type(1)
+      > tr:nth-of-type(1) > td:nth-of-type(2) > table:nth-of-type(1)
+    sheet: 运营
+    start_cell: F133
+  - step_type: click
+    order: 1
+    enabled: true
+    label: 研发决策
+    selector: input[name="commit"]
+- name: 用工管理
+  part: worker_deci
+  submit: 用工管理配置
+  url: ''
+  url_template: https://www.bizwar.cn/games/decision?gameid={gameid}&mode=old&part=worker_deci&periodid={periodid}&teamid={teamid}&type=raw
+  enabled: true
+  order: 9
+  skip_precheck: true
+  page_key: worker_deci
+  submit_mode: selector
+  submit_selector: input[name="commit"]
+  wait_mode: networkidle
+  wait_selector: ''
+  success_mode: none
+  success_selector: ''
+  fields:
+  - web: '#decision_workers_hire'
+    sheet: 运营
+    excel: D139
+  - web: '#decision_workers_release'
+    sheet: 运营
+    excel: F139
+  flow:
+  - step_type: fill
+    order: 0
+    enabled: true
+    label: 招聘工人
+    web: '#decision_workers_hire'
+    sheet: 运营
+    excel: D139
+  - step_type: fill
+    order: 1
+    enabled: true
+    label: 辞退工人
+    web: '#decision_workers_release'
+    sheet: 运营
+    excel: F139
+  - step_type: table
+    order: 2
+    enabled: true
+    label: 配置工人
+    table_selector: form:nth-of-type(1) > table:nth-of-type(1) > tbody:nth-of-type(1)
+      > tr:nth-of-type(1) > td:nth-of-type(2) > table:nth-of-type(1)
+    sheet: 运营
+    start_cell: F143
+  - step_type: click
+    order: 3
+    enabled: true
+    label: 用工管理配置
+    selector: input[name="commit"]
+- name: 采购决策
+  part: purchase
+  submit: 采购数量
+  url: ''
+  url_template: https://www.bizwar.cn/games/decision?gameid={gameid}&mode=old&part=purchase&periodid={periodid}&teamid={teamid}&type=raw
+  enabled: true
+  order: 10
+  skip_precheck: true
+  page_key: purchase
+  submit_mode: selector
+  submit_selector: input[name="commit"]
+  wait_mode: networkidle
+  wait_selector: ''
+  success_mode: none
+  success_selector: ''
+  fields: []
+  flow:
+  - step_type: table
+    order: 0
+    enabled: true
+    label: 采购数量
+    table_selector: form:nth-of-type(1) > table:nth-of-type(1) > tbody:nth-of-type(1)
+      > tr:nth-of-type(1) > td:nth-of-type(2) > table:nth-of-type(1)
+    sheet: 运营
+    start_cell: F174
+  - step_type: click
+    order: 1
+    enabled: true
+    label: 采购数量
+    selector: input[name="commit"]
+- name: 预订原材料
+  part: booking
+  submit: 预订数量
+  url: ''
+  url_template: https://www.bizwar.cn/games/decision?gameid={gameid}&mode=old&part=booking&periodid={periodid}&teamid={teamid}&type=raw
+  enabled: true
+  order: 11
+  skip_precheck: true
+  page_key: booking
+  submit_mode: selector
+  submit_selector: input[name="commit"]
+  wait_mode: networkidle
+  wait_selector: ''
+  success_mode: none
+  success_selector: ''
+  fields: []
+  flow:
+  - step_type: table
+    order: 0
+    enabled: true
+    label: 预订数量
+    table_selector: form:nth-of-type(1) > table:nth-of-type(1) > tbody:nth-of-type(1)
+      > tr:nth-of-type(1) > td:nth-of-type(2) > table:nth-of-type(1)
+    sheet: 运营
+    start_cell: E184
+  - step_type: click
+    order: 1
+    enabled: true
+    label: 预订数量
+    selector: input[name="commit"]
+- name: 紧急采购
+  part: urgent_purchase
+  submit: 紧急采购数量
+  url: ''
+  url_template: https://www.bizwar.cn/games/decision?gameid={gameid}&mode=old&part=urgent_purchase&periodid={periodid}&teamid={teamid}&type=raw
+  enabled: true
+  order: 12
+  skip_precheck: true
+  page_key: urgent_purchase
+  submit_mode: selector
+  submit_selector: input[name="commit"]
+  wait_mode: networkidle
+  wait_selector: ''
+  success_mode: none
+  success_selector: ''
+  fields: []
+  flow:
+  - step_type: table
+    order: 0
+    enabled: true
+    label: 紧急采购数量
+    table_selector: form:nth-of-type(1) > table:nth-of-type(1) > tbody:nth-of-type(1)
+      > tr:nth-of-type(1) > td:nth-of-type(2) > table:nth-of-type(1)
+    sheet: 运营
+    start_cell: G192
+  - step_type: click
+    order: 1
+    enabled: true
+    label: 紧急采购数量
+    selector: input[name="commit"]
+- name: 生产排班
+  part: producing
+  submit: 工人转产加班决策
+  url: ''
+  url_template: https://www.bizwar.cn/games/decision?gameid={gameid}&mode=old&part=producing&periodid={periodid}&teamid={teamid}&type=raw
+  enabled: true
+  order: 13
+  skip_precheck: true
+  page_key: producing
+  submit_mode: selector
+  submit_selector: input[name="commit"]
+  wait_mode: networkidle
+  wait_selector: ''
+  success_mode: none
+  success_selector: ''
+  fields: []
+  flow:
+  - step_type: table
+    order: 0
+    enabled: true
+    label: 工人转产加班决策
+    table_selector: form:nth-of-type(1) > table:nth-of-type(1) > tbody:nth-of-type(1)
+      > tr:nth-of-type(1) > td:nth-of-type(2) > div:nth-of-type(1) > table:nth-of-type(1)
+    sheet: 运营
+    start_cell: F203
+  - step_type: click
+    order: 1
+    enabled: true
+    label: 工人转产加班决策
+    selector: input[name="commit"]
+- name: 实施生产
+  part: warehouse
+  submit: 产量
+  url: ''
+  url_template: https://www.bizwar.cn/games/decision?gameid={gameid}&mode=old&part=warehouse&periodid={periodid}&teamid={teamid}&type=raw
+  enabled: true
+  order: 14
+  skip_precheck: true
+  page_key: warehouse
+  submit_mode: selector
+  submit_selector: input[name="commit"]
+  wait_mode: networkidle
+  wait_selector: ''
+  success_mode: none
+  success_selector: ''
+  fields: []
+  flow:
+  - step_type: table
+    order: 0
+    enabled: true
+    label: 产量
+    table_selector: form:nth-of-type(1) > table:nth-of-type(1) > tbody:nth-of-type(1)
+      > tr:nth-of-type(1) > td:nth-of-type(2) > div:nth-of-type(2) > table:nth-of-type(2)
+    sheet: 运营
+    start_cell: D234
+  - step_type: click
+    order: 1
+    enabled: true
+    label: 产量
+    selector: input[name="commit"]
+- name: 交货决策
+  part: delivering
+  submit: 交货数量
+  url: ''
+  url_template: https://www.bizwar.cn/games/decision?gameid={gameid}&mode=old&part=delivering&periodid={periodid}&teamid={teamid}&type=raw
+  enabled: true
+  order: 15
+  skip_precheck: true
+  page_key: delivering
+  submit_mode: selector
+  submit_selector: input[name="commit"]
+  wait_mode: networkidle
+  wait_selector: ''
+  success_mode: none
+  success_selector: ''
+  fields: []
+  flow:
+  - step_type: table
+    order: 0
+    enabled: true
+    label: 交货数量
+    table_selector: form:nth-of-type(1) > table:nth-of-type(1) > tbody:nth-of-type(1)
+      > tr:nth-of-type(1) > td:nth-of-type(2) > div:nth-of-type(3) > table:nth-of-type(1)
+    sheet: 运营
+    start_cell: F242
+  - step_type: click
+    order: 1
+    enabled: true
+    label: 交货数量
+    selector: input[name="commit"]
+- name: 利润分配
+  part: dividing
+  submit: 分配普通股股利
+  url: ''
+  url_template: https://www.bizwar.cn/games/decision?gameid={gameid}&mode=old&part=dividing&periodid={periodid}&teamid={teamid}&type=raw
+  enabled: true
+  order: 16
+  skip_precheck: true
+  page_key: dividing
+  submit_mode: selector
+  submit_selector: input[name="commit"]
+  wait_mode: networkidle
+  wait_selector: ''
+  success_mode: none
+  success_selector: ''
+  fields:
+  - web: '#decision_common_share_dividend'
+    sheet: 财务预算表
+    excel: E43
+  flow:
+  - step_type: fill
+    order: 0
+    enabled: true
+    label: 分配
+    web: '#decision_common_share_dividend'
+    sheet: 财务预算表
+    excel: E43
+  - step_type: click
+    order: 1
+    enabled: true
+    label: 分配普通股股利
+    selector: input[name="commit"]
+- name: 费用核算
+  part: expense
+  submit: 本期金额
+  url: ''
+  url_template: https://www.bizwar.cn/games/decision?gameid={gameid}&mode=old&part=expense&periodid={periodid}&teamid={teamid}&type=raw
+  enabled: true
+  order: 17
+  skip_precheck: true
+  page_key: expense
+  submit_mode: selector
+  submit_selector: input[name="commit"]
+  wait_mode: networkidle
+  wait_selector: ''
+  success_mode: none
+  success_selector: ''
+  fields: []
+  flow:
+  - step_type: table
+    order: 0
+    enabled: true
+    label: 本期金额
+    table_selector: form:nth-of-type(1) > table:nth-of-type(1) > tbody:nth-of-type(1)
+      > tr:nth-of-type(1) > td:nth-of-type(2) > table:nth-of-type(1)
+    sheet: 运营
+    start_cell: B269
+  - step_type: click
+    order: 1
+    enabled: true
+    label: 本期金额
+    selector: input[name="commit"]
+- name: 利润表
+  part: profit
+  submit: 本期金额
+  url: ''
+  url_template: https://www.bizwar.cn/games/decision?gameid={gameid}&mode=old&part=profit&periodid={periodid}&teamid={teamid}&type=raw
+  enabled: true
+  order: 18
+  skip_precheck: true
+  page_key: profit
+  submit_mode: selector
+  submit_selector: input[name="commit"]
+  wait_mode: networkidle
+  wait_selector: ''
+  success_mode: none
+  success_selector: ''
+  fields: []
+  flow:
+  - step_type: table
+    order: 0
+    enabled: true
+    label: 本期金额
+    table_selector: form:nth-of-type(1) > table:nth-of-type(1) > tbody:nth-of-type(1)
+      > tr:nth-of-type(1) > td:nth-of-type(2) > table:nth-of-type(1)
+    sheet: 运营
+    start_cell: G268
+  - step_type: click
+    order: 1
+    enabled: true
+    label: 本期金额
+    selector: input[name="commit"]
+- name: 资产负债表
+  part: balance
+  submit: 税费明细
+  url: ''
+  url_template: https://www.bizwar.cn/games/decision?gameid={gameid}&mode=old&part=balance&periodid={periodid}&teamid={teamid}&type=raw
+  enabled: true
+  order: 19
+  skip_precheck: true
+  page_key: balance
+  submit_mode: selector
+  submit_selector: input[name="commit"]
+  wait_mode: networkidle
+  wait_selector: ''
+  success_mode: none
+  success_selector: ''
+  fields: []
+  flow:
+  - step_type: table
+    order: 0
+    enabled: true
+    label: 资产数
+    table_selector: form:nth-of-type(1) > table:nth-of-type(1) > tbody:nth-of-type(1)
+      > tr:nth-of-type(1) > td:nth-of-type(2) > table:nth-of-type(1)
+    sheet: 运营
+    start_cell: B292
+  - step_type: table
+    order: 1
+    enabled: true
+    label: 税费明细
+    table_selector: form:nth-of-type(1) > table:nth-of-type(1) > tbody:nth-of-type(1)
+      > tr:nth-of-type(1) > td:nth-of-type(2) > table:nth-of-type(2)
+    sheet: 运营
+    start_cell: C311
+  - step_type: click
+    order: 2
+    enabled: true
+    label: 税费明细
+    selector: input[name="commit"]
+- name: 下棋竞选方案
+  part: marketing
+  submit: 报价-广告-最大接单量
+  url: ''
+  url_template: https://www.bizwar.cn/games/decision?gameid={gameid}&mode=old&part=marketing&periodid={periodid}&teamid={teamid}&type=raw
+  enabled: true
+  order: 20
+  skip_precheck: true
+  page_key: marketing
+  submit_mode: selector
+  submit_selector: input[name="commit"]
+  wait_mode: networkidle
+  wait_selector: ''
+  success_mode: none
+  success_selector: ''
+  fields: []
+  flow:
+  - step_type: table
+    order: 0
+    enabled: true
+    label: 报价-广告-最大接单量
+    table_selector: form:nth-of-type(1) > table:nth-of-type(1) > tbody:nth-of-type(1)
+      > tr:nth-of-type(1) > td:nth-of-type(2) > table:nth-of-type(1)
+    sheet: 运营
+    start_cell: F323
+  - step_type: click
+    order: 1
+    enabled: true
+    label: 报价-广告-最大接单量
+    selector: input[name="commit"]

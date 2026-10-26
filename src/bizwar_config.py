@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 import yaml
@@ -28,6 +28,12 @@ class SessionConfig:
     import_config_path: str
     export_config_path: str
     session_config_path: str
+    operation_interval_sec: float = 0.1
+    use_daily_chrome: bool = False
+    variables: dict[str, str] = field(default_factory=dict)
+    entry_url: str = ""
+    variable_presets: dict[str, dict[str, str]] = field(default_factory=dict)
+    page_scoped_variables: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -39,6 +45,7 @@ class ImportField:
     default: str | None = None
     required: bool = False
     enabled: bool = True
+    transform: str = ""
 
 
 @dataclass(frozen=True)
@@ -49,6 +56,7 @@ class ImportPage:
     fields: list[ImportField]
     confirm_only: bool = False
     url: str = ""
+    url_template: str = ""
     enabled: bool = True
     order: int = 0
     skip_precheck: bool = False
@@ -59,6 +67,9 @@ class ImportPage:
     wait_selector: str = ""
     success_mode: str = "bizwar_part"
     success_selector: str = ""
+    flow: tuple[Any, ...] = ()
+    url_variables: dict[str, str] = field(default_factory=dict)
+    use_custom_variables: bool = False
 
 
 @dataclass(frozen=True)
@@ -78,11 +89,14 @@ class ExportPage:
     part: str
     fields: list[ExportField]
     url: str = ""
+    url_template: str = ""
     enabled: bool = True
     order: int = 0
     page_key: str = ""
     wait_mode: str = "networkidle"
     wait_selector: str = ""
+    url_variables: dict[str, str] = field(default_factory=dict)
+    use_custom_variables: bool = False
 
 
 def _load_yaml(path: str) -> dict[str, Any]:
@@ -97,6 +111,22 @@ def load_session(path: str = "config/session.yaml") -> SessionConfig:
     excel = raw.get("excel") or {}
     browser = raw.get("browser") or {}
     paths = raw.get("paths") or {}
+    automation = raw.get("automation") or {}
+    variables = raw.get("variables") or {}
+    variable_presets_raw = raw.get("variable_presets") or {}
+    page_scoped_raw = raw.get("page_scoped_variables") or []
+    page_scoped_variables = tuple(
+        str(item).strip()
+        for item in page_scoped_raw
+        if str(item).strip()
+    )
+    variable_presets: dict[str, dict[str, str]] = {}
+    if isinstance(variable_presets_raw, dict):
+        for preset_name, preset_values in variable_presets_raw.items():
+            if isinstance(preset_values, dict):
+                variable_presets[str(preset_name)] = {
+                    str(k): str(v) for k, v in preset_values.items()
+                }
 
     channel = str(browser.get("channel") or "").strip() or None
 
@@ -111,14 +141,20 @@ def load_session(path: str = "config/session.yaml") -> SessionConfig:
         out_excel_path=str(excel.get("out_path") or ""),
         browser_channel=channel,
         headless=bool(browser.get("headless", False)),
+        use_daily_chrome=bool(browser.get("use_daily_chrome", False)),
         storage_state=str(paths.get("storage_state") or "state/auth.json"),
         import_state=str(paths.get("import_state") or "state/import_state.json"),
         export_state=str(paths.get("export_state") or "state/export_state.json"),
         artifacts=str(paths.get("artifacts") or "artifacts"),
-        chrome_profile=str(paths.get("chrome_profile") or "state/chrome_profile"),
+        chrome_profile=str(paths.get("chrome_profile") or "state/browser_profile"),
         import_config_path=str(paths.get("import_config") or "config/import.yaml"),
         export_config_path=str(paths.get("export_config") or "config/export.yaml"),
         session_config_path=path,
+        operation_interval_sec=float(automation.get("operation_interval_sec", 0.1)),
+        variables={str(k): str(v) for k, v in variables.items()},
+        entry_url=str(site.get("entry_url") or raw.get("entry_url") or ""),
+        variable_presets=variable_presets,
+        page_scoped_variables=page_scoped_variables,
     )
 
 
@@ -153,6 +189,7 @@ def load_import_config(
                 fields=fields,
                 confirm_only=bool(p.get("confirm_only", False)),
                 url=str(p.get("url") or ""),
+                url_template=str(p.get("url_template") or ""),
                 enabled=bool(p.get("enabled", True)),
                 order=int(p.get("order", len(pages))),
                 skip_precheck=bool(p.get("skip_precheck", False)),
@@ -197,6 +234,7 @@ def load_export_config(
                 part=str(p.get("part") or ""),
                 fields=fields,
                 url=str(p.get("url") or ""),
+                url_template=str(p.get("url_template") or ""),
                 enabled=bool(p.get("enabled", True)),
                 order=int(p.get("order", len(pages))),
                 page_key=str(p.get("page_key") or ""),
@@ -209,7 +247,10 @@ def load_export_config(
 
 def save_session(session: SessionConfig) -> None:
     raw = {
-        "site": {"base_url": session.base_url},
+        "site": {
+            "base_url": session.base_url,
+            **({"entry_url": session.entry_url} if session.entry_url else {}),
+        },
         "game": {
             "gameid": session.gameid,
             "teamid": session.teamid,
@@ -224,6 +265,10 @@ def save_session(session: SessionConfig) -> None:
         "browser": {
             "channel": session.browser_channel or "",
             "headless": session.headless,
+            "use_daily_chrome": session.use_daily_chrome,
+        },
+        "automation": {
+            "operation_interval_sec": session.operation_interval_sec,
         },
         "paths": {
             "storage_state": session.storage_state,
@@ -234,6 +279,9 @@ def save_session(session: SessionConfig) -> None:
             "import_config": session.import_config_path,
             "export_config": session.export_config_path,
         },
+        "variables": dict(session.variables),
+        **({"page_scoped_variables": list(session.page_scoped_variables)} if session.page_scoped_variables else {}),
+        **({"variable_presets": dict(session.variable_presets)} if session.variable_presets else {}),
     }
     _save_yaml(session.session_config_path, raw)
 
@@ -246,6 +294,7 @@ def save_import_config(path: str, pages: list[ImportPage]) -> None:
                 "part": p.part,
                 "submit": p.submit,
                 "url": p.url,
+                "url_template": p.url_template,
                 "enabled": p.enabled,
                 "order": p.order,
                 "skip_precheck": p.skip_precheck,
@@ -270,6 +319,36 @@ def save_import_config(path: str, pages: list[ImportPage]) -> None:
                     }
                     for f in p.fields
                 ],
+                **(
+                    {
+                        "flow": [
+                            {
+                                "step_type": step.step_type,
+                                "order": step.order,
+                                "enabled": step.enabled,
+                                "label": step.label,
+                                **(
+                                    {
+                                        "web": step.web,
+                                        "sheet": step.excel_sheet,
+                                        "excel": step.excel_cell,
+                                    }
+                                    if step.step_type == "fill"
+                                    else {"selector": step.selector}
+                                    if step.step_type == "click"
+                                    else {
+                                        "table_selector": step.table_selector,
+                                        "sheet": step.excel_sheet,
+                                        "start_cell": step.start_cell,
+                                    }
+                                ),
+                            }
+                            for step in p.flow
+                        ]
+                    }
+                    if getattr(p, "flow", ())
+                    else {}
+                ),
             }
             for p in pages
         ]
@@ -284,6 +363,7 @@ def save_export_config(path: str, pages: list[ExportPage]) -> None:
                 "name": p.name,
                 "part": p.part,
                 "url": p.url,
+                "url_template": p.url_template,
                 "enabled": p.enabled,
                 "order": p.order,
                 "page_key": p.page_key,

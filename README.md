@@ -12,12 +12,12 @@ python run_gui.py
 
 界面功能：
 
-- **打开 Chrome**：直接启动本机 Chrome，浏览器**一直保持打开**（使用独立配置目录 `state/chrome_profile`，目标网站登录态会保留）
-- **项目设置**：站点地址、Excel 路径、默认 sheet、浏览器通道等全部在界面配置；BizWar 的 Game/Team/Period 仅在使用 `part` 兼容路由时需要
+- **打开网站（本机浏览器）**：用你电脑上的浏览器打开业务页面，用于登录确认和 live 页面点选
+- **项目设置**：站点地址、入口 URL、URL 参数表（换比赛只改这里）、参数预设、URL 预览
 - **Excel Sheet 配置**：读取业务 Excel，按 sheet 分页展示所有单元格，可直接在单元格上配置录入/导出
-- **页面管理**：每个页面可配置完整 URL、页面 ID、提交模式、提交选择器、等待模式、成功校验；BizWar 兼容模式仍可使用 `part`
+- **页面管理**：仅显示有录入/导出步骤的页面；保存 URL 模板（不再写死完整 URL）；高级选项可折叠
 - **录入项配置 / 导出项配置**：每个字段都能单独配置网页选择器、字段类型、Excel sheet、Excel cell、数据类型；内部统一保存为 `bindings`
-- **配置导入**：可从 Excel 的配置 sheet 导入页面/字段配置，也可导出配置模板
+- **配置导入**：可从 Excel 的配置 sheet 导入页面/字段配置，并导出配置模板
 - **任务运行**：导入、导出分开执行；出错后点「重试 / 手动完成 / 跳过」继续
 
 遇到问题时的按钮：
@@ -73,6 +73,7 @@ python -m pip install -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/s
 
 - `session`：当前业务环境、Excel sheet、浏览器通道。
 - `pages`：页面配置，包括 URL、提交/等待/成功校验规则。
+- `variables`：URL 模板变量，例如 `match_id`、`team_id`、`round_id`。
 - `bindings`：统一的导入/导出字段绑定。
 - `workbook`：Excel 文件名、大小、修改时间和 SHA1 指纹。
 - `status`：配置校验状态、错误列表和更新时间。
@@ -109,7 +110,23 @@ fields:
     cast: float
 ```
 
-通用网站建议在页面配置里填写完整 `url`。运行时会优先使用完整 URL，并按页面的 `submit_mode`、`wait_mode`、`success_mode` 执行。需要登录的网站，请先点击「打开 Chrome」并在浏览器中手动登录，后续会复用同一个 Chrome 配置目录。
+通用网站在页面配置里填写 `url_template`。点选浏览器页面时会自动识别 URL 参数并写入项目设置，按 `path + part` 等路由键匹配已有页面，不会因 `periodid` 变化重复建页。
+
+如果同一套步骤会用于多场比赛、多个客户或多个批次，在「项目设置 → URL 参数」里维护参数值即可，例如：
+
+| 参数名 | 示例值 | 说明 |
+|--------|--------|------|
+| gameid | 105209 | 当前比赛 |
+| teamid | 1044110 | 队伍 |
+| periodid | 1015386 | 当前期次 |
+
+页面 URL 模板示例：
+
+```text
+{base_url}/games/decision?gameid={gameid}&mode=old&part=urgent&periodid={periodid}&teamid={teamid}&type=raw
+```
+
+换比赛时只改项目设置里的 `gameid`、`periodid` 等参数；可保存/应用「参数预设」快速切换。入口 URL（如 welcome 页）在项目设置单独配置，不进页面管理。
 
 ## 2.1 Excel 配置模板
 
@@ -119,19 +136,22 @@ fields:
 - `从 Excel 导入配置`
 - `校验配置`
 
-Excel 配置模板包含三张 sheet：
+Excel 配置模板包含五张 sheet：
 
 | Sheet | 用途 |
 |------|------|
 | `页面配置` | 页面名称、页面 ID、part、完整 URL、提交按钮、提交模式、提交选择器、等待模式、等待选择器、成功校验、顺序、启用 |
+| `变量配置` | URL 模板变量，列为 `key`、`value`、`description` |
 | `录入配置` | 页面名称、网页选择器、字段类型、Excel sheet、Excel cell、cast、默认值、必填 |
 | `导出配置` | 页面名称、网页选择器、字段类型、Excel sheet、Excel cell、cast、默认值、必填 |
+| `表格配置` | 方向、页面名称、表格选择器、表格起点、目标 sheet、起始单元格、行列模式 |
 
 页面执行规则：
 
 | 字段 | 推荐值 | 含义 |
 |------|--------|------|
 | `page_key` | `login` / `order_form` | 任务进度里的稳定页面标识；不填则使用 `part` 或页面名称 |
+| `url_template` | `{base_url}/match/{match_id}/entry` | URL 模板；适合每场比赛路由不同但页面布局一致的场景 |
 | `submit_mode` | `selector` / `text` / `none` | 用 CSS/XPath 选择器点击、按按钮文字点击，或不提交 |
 | `submit_selector` | `#save` / `//button[...]` | `submit_mode=selector` 时使用 |
 | `wait_mode` | `networkidle` / `selector` / `none` / `bizwar_notice` | 提交后的等待方式 |
@@ -140,6 +160,32 @@ Excel 配置模板包含三张 sheet：
 | `success_selector` | `.success` / `保存成功` | `success_mode=selector/text` 时使用 |
 
 已生成示例模板：`dataSources/bizwar_config_template.xlsx`。
+
+## 2.2 在 Excel Sheet 配置中直接点选 live 页面（系统浏览器 + 油猴）
+
+HTML 元素拾取使用 **系统默认浏览器或你选择的 Chrome/Edge/Firefox**，直接在真实业务网站页面上操作，不再使用内嵌 Python 浏览器，也不再支持本地 `file://` HTML。
+
+### 一次性准备
+
+1. 安装 [Tampermonkey](https://www.tampermonkey.net/)（油猴）。
+2. 导入脚本：`userscripts/workbook-studio-picker.user.js`
+
+### 绑定流程
+
+1. 选择/导入业务 Excel，选中 Sheet 和单元格。
+2. 右侧先选择要绑定的 **页面** 和 **方向**。
+3. 选择 **打开方式**（系统默认 / Chrome / Edge / Firefox / 自定义程序）。
+4. 点击 **打开页面 URL**，或手动在本机浏览器打开对应业务页面。
+5. 单值字段点击 **开始点选**；表格点击 **选择表格起点**。
+6. 在浏览器页面中点击或拖拽框选，结果通过本机桥接 `127.0.0.1:18765` 回传到 GUI。
+7. 右侧确认后 **保存绑定**。
+
+项目设置里可分别配置：
+
+| 设置 | 用途 |
+|------|------|
+| 任务浏览器 | 自动导入/导出任务（Playwright 驱动） |
+| 配置拾取浏览器 | Excel 配置时点选元素用的系统浏览器 |
 
 ## 2.2 直接在业务 Excel 上配置
 
@@ -238,11 +284,7 @@ python run.py status
 
 推荐在 GUI 里直接修改字段绑定，或通过 Excel 配置模板导入。保存后会更新对应 Excel 的 `WorkbookProfile`，并同步导出旧版 `config/import.yaml` / `config/export.yaml` 供 Runner/CLI 兼容使用。
 
-扫描 HTML 模板中的字段 ID：
-
-```powershell
-python tools/scan_template_fields.py
-```
+历史兼容脚本仍保留在 `tools/`，但不再属于推荐主流程。
 
 ## 9. 期初收付说明
 

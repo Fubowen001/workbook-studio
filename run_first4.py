@@ -102,10 +102,10 @@ def main() -> None:
     skip_precheck = args.skip_precheck or args.dry_run
     browser_channel = args.browser_channel.strip() or None
 
-    def run(browser) -> None:
+    def run(page) -> None:
         nonlocal completed_parts
 
-        ctx_browser, page = open_page(browser, storage_state=args.storage_state)
+        ctx_browser = page.context
         dialog_log: list[dict[str, Any]] = []
         attach_dialog_handler(page, dialog_log, auto_accept=True)
 

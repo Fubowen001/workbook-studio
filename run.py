@@ -27,7 +27,7 @@ def _log(msg: str) -> None:
 
 def _build_ctx(session, pages=None) -> BizwarContext:
     needs_bizwar_ids = pages is None or any(
-        getattr(page, "part", "") and not getattr(page, "url", "")
+        getattr(page, "part", "") and not getattr(page, "url", "") and not getattr(page, "url_template", "")
         for page in pages
     )
     if needs_bizwar_ids and (not session.gameid or not session.teamid or not session.periodid):
@@ -48,21 +48,20 @@ def _cmd_login(args: argparse.Namespace, session) -> None:
     if browser_mgr:
         page = browser_mgr.open(session.browser_channel)
         attach_dialog_handler(page, [], auto_accept=True)
-        _log("Chrome 已打开，请完成登录…")
+        _log("本机浏览器已打开，请完成登录（登录态会保存在配置目录中）…")
         wait_for_manual_login(page, ctx.base_url)
         save_storage_state(page.context, session.storage_state)
-        _log(f"登录态已保存：{session.storage_state}")
+        _log(f"登录态目录：{session.chrome_profile}")
         input("\n浏览器保持打开，按 Enter 关闭…")
         browser_mgr.close()
         return
 
-    def run(browser) -> None:
-        ctx_browser, page = open_page(browser, storage_state=session.storage_state)
+    def run(page) -> None:
         attach_dialog_handler(page, [], auto_accept=True)
-        _log("正在打开 Chrome，请完成登录…")
+        _log("正在打开本机浏览器，请完成登录…")
         wait_for_manual_login(page, ctx.base_url)
-        save_storage_state(ctx_browser, session.storage_state)
-        _log(f"登录态已保存：{session.storage_state}")
+        save_storage_state(page.context, session.storage_state)
+        _log(f"登录态目录：{session.chrome_profile}")
 
     run_with_playwright(
         headless=session.headless,
@@ -93,14 +92,21 @@ def _load_task_pages(session, mode: str, excel: str):
         effective_session = replace(project.session, excel_path=excel)
         pages = project.to_import_pages() if mode == "import" else project.to_export_pages()
         _log(f"已加载 WorkbookProfile：{profile_path_for_excel(excel)}")
-        return effective_session, pages
+        return (
+            effective_session,
+            pages,
+            project.table_exports,
+            project.import_fields,
+            project.rules,
+            project.binding_rule_combine,
+        )
 
     pages = (
         load_import_config(session.import_config_path, input_sheet=session.input_sheet)
         if mode == "import"
         else load_export_config(session.export_config_path, output_sheet=session.output_sheet)
     )
-    return replace(session, excel_path=excel), pages
+    return replace(session, excel_path=excel), pages, [], [], [], {}
 
 
 def _run_task(
@@ -117,7 +123,7 @@ def _run_task(
     close_browser: bool = False,
     persistent: bool = True,
 ) -> None:
-    session, pages = _load_task_pages(session, mode, excel)
+    session, pages, table_configs, import_fields, rules, binding_rule_combine = _load_task_pages(session, mode, excel)
     state_path = session.import_state if mode == "import" else session.export_state
     state = load_task_state(state_path) if resume else None
 
@@ -145,11 +151,15 @@ def _run_task(
             ctx,
             state,
             pages,
+            table_configs,
             dry_run=dry_run,
             skip_precheck=skip,
             pause_before_page=pause_before_page,
             log=_log,
             ask_action=prompt_user_action,
+            import_fields=import_fields if mode == "import" else None,
+            rules=rules if mode == "import" else None,
+            binding_rule_combine=binding_rule_combine if mode == "import" else None,
         )
 
     if persistent:
@@ -161,11 +171,10 @@ def _run_task(
             input("\n浏览器保持打开，按 Enter 关闭…")
         browser_mgr.close()
     else:
-        def run(browser) -> None:
-            ctx_browser, page = open_page(browser, storage_state=session.storage_state)
-            do_task(page, ctx_browser)
+    def run(page) -> None:
+        do_task(page, page.context)
 
-        run_with_playwright(
+    run_with_playwright(
             headless=session.headless,
             fn=run,
             keep_open=not close_browser,
